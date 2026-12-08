@@ -20,10 +20,12 @@
       <ol class="tuto-steps">
         <li>Sur la page <b>Mes systèmes</b>, touche ton numéro, de <b>1</b> à <b>5</b>.</li>
         <li>Touche <b>Réviser</b> sous le système que tu veux travailler.</li>
-        <li>En haut, choisis <b>Film</b>, <b>Mon poste</b> ou <b>Quiz</b>.</li>
+        <li>Choisis l’exercice : <b>Film</b>, <b>Mon poste</b> ou <b>Quiz</b>.</li>
+        <li>Les <b>réglages</b> : le côté, la vue, et si tu veux, les prénoms. Puis <b>C’est parti</b>.</li>
+        <li>La <b>séance</b> prend tout l’écran : le terrain, et le texte à côté (dessous si ton téléphone est debout). <b>← Réglages</b> pour changer.</li>
       </ol>
       <p>Tout s’adapte à ton numéro : dans le film, ta joueuse est marquée <b>«&nbsp;Toi&nbsp;»</b>, et les questions portent sur ton poste.</p>
-      <p class="tuto-note">Tu joues plusieurs postes ? Change de numéro à tout moment, en haut de la page.</p>` },
+      <p class="tuto-note">Tu joues plusieurs postes ? Change de numéro sur la page du choix de l’exercice. Astuce : tourne ton téléphone pour voir le terrain en grand.</p>` },
     { titre: 'Le film', html: `
       <ol class="tuto-steps">
         <li><b>Lire le film</b> joue tout le système. Les flèches <b>◀</b> et <b>▶</b> avancent ou reculent d’un temps.</li>
@@ -39,14 +41,14 @@
       </div>
       <p class="tuto-note">Les croix rouges sont les défenseuses. «&nbsp;Masquer la défense&nbsp;» les enlève.</p>` },
     { titre: 'Voir autrement', html: `
-      <p><b>Les vues</b>, au-dessus du terrain :</p>
+      <p>Sur la page des <b>réglages</b>, avant la séance :</p>
       <ol class="tuto-steps">
         <li><b>Tableau</b> : le terrain vu du dessus, comme sur une feuille.</li>
         <li><b>Derrière moi</b> : en 3D, comme si tu étais sur le terrain.</li>
         <li><b>Tribune</b> : en 3D, vu des gradins. Glisse l’image pour tourner.</li>
-        <li><b>Grand écran</b> : le terrain en plein écran.</li>
       </ol>
       <p><b>Côté joué</b> : <b>Miroir</b> montre le système joué de l’autre côté du terrain. <b>Au hasard</b> choisit pour toi : c’est le meilleur entraînement.</p>
+      <p><b>Prénoms</b> : tu peux écrire le prénom de chaque poste pour mieux te repérer. Ils restent sur ton téléphone.</p>
       <p class="tuto-note"><b>Postes interchangeables</b> : dans certains systèmes, deux joueuses peuvent échanger leurs places. «&nbsp;Autre tirage&nbsp;» change qui est où, «&nbsp;Placement d’origine&nbsp;» revient au départ.</p>` },
     { titre: 'Mon poste', html: `
       <p>À chaque temps, l’appli te demande : <b>que fait ton numéro ?</b></p>
@@ -72,7 +74,7 @@
         <li><b>Ta progression</b> s’affiche sous chaque système. Elle est gardée sur <b>ton</b> téléphone ou ordinateur, dans ce navigateur. Si tu effaces les données du navigateur, elle repart de zéro.</li>
         <li>Le bouton <b>g</b>, en haut : le <b>glossaire</b>, pour les mots du basket (back pick, écran, coupe…).</li>
         <li><b>Triple Menace</b>, en haut à gauche, ramène à la liste des systèmes.</li>
-        <li>Sur téléphone, <b>fais défiler</b> la page pour voir le terrain et la question.</li>
+        <li>Pendant la séance, <b>← Réglages</b> ramène aux réglages, puis <b>← Changer d’exercice</b>.</li>
         <li>Pour revoir ce tuto : le bouton <b>Tuto</b> en haut (sur téléphone, le petit chapeau).</li>
       </ol>` }
   ];
@@ -109,6 +111,104 @@
     if (t.dataset.cmd === 'home') { if (window.closeModal) closeModal(); if (window.Systemes) Systemes.stop(); toList(); }
   }, true);
 
+  /* ---------- Parcours en trois étapes : 1 choix (film, mon poste, quiz), 2 réglages, 3 séance plein écran ---------- */
+  const REVUE = ['film', 'place', 'quiz'];
+  const MODE_NOM = { film: 'Film', place: 'Mon poste', quiz: 'Quiz' };
+  const MODE_TXT = { film: 'Regarde le système, temps par temps.', place: 'À chaque temps, montre ce que fait ton numéro.', quiz: 'Réponds aux questions : qui fait quoi ?' };
+  let step = 0, lastView = null;
+  const V = () => (window.Systemes && Systemes._test ? Systemes._test.V : null);
+  const view = () => { const v = V(); return v && $('#screenSystems.active') && REVUE.includes(v.view) ? v.view : null; };
+
+  /* Prénoms : seulement sur cet appareil (rien n'est envoyé nulle part) */
+  const team = () => { try { return Systemes._test.team; } catch (e) { return null; } };
+  const nomAuPoste = r => { const t = team(); const j = t && t.joueuses.find(x => x.id === t.terrain[r]); return j ? j.nom : ''; };
+  function setNom(r, nom) {
+    const t = team(); if (!t) return;
+    nom = nom.replace(/[<>"&]/g, '').trim().slice(0, 16);
+    const id = 'jeq' + r;
+    t.joueuses = t.joueuses.filter(j => j.id !== id);
+    delete t.terrain[r];
+    if (nom) { t.joueuses.push({ id, nom, postes: [r], tir: 3, cercle: 3, passe: 3 }); t.terrain[r] = id; }
+    t.montrer = true; t.updatedAt = Date.now();
+    try { store.set('tm_effectif', t); } catch (e) { /* stockage bloqué */ }
+  }
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const nomsHTML = () => `<details class="eq-noms"${[1, 2, 3, 4, 5].some(nomAuPoste) ? ' open' : ''}><summary>Prénoms des joueuses <span class="muted">(facultatif)</span></summary>
+    <p class="small muted">Pour mieux te repérer. Ils restent sur ce téléphone, personne d’autre ne les voit.</p>
+    <div class="eq-noms-grid">${[1, 2, 3, 4, 5].map(r => `<label><b>${r}</b><input data-eqnom="${r}" maxlength="16" autocomplete="off" placeholder="Poste ${r}" value="${esc(nomAuPoste(r))}"></label>`).join('')}</div></details>`;
+
+  function decorate() {
+    const root = $('#sysRoot'), v = view();
+    if (!root || !v) return;
+    const mark = root.querySelector(':scope > .eq-mark');
+    if (mark && mark.dataset.s === String(step)) return;   // déjà fait pour cette étape (sinon : la page vient d'être redessinée)
+    root.querySelectorAll('.eq-mark,.eq-s1-head,.eq-s2-head,.eq-back,.eq-noms,.eq-go,.eq-s3-bar,.eq-conseil').forEach(x => x.remove());
+    root.insertAdjacentHTML('afterbegin', `<i class="eq-mark" hidden data-s="${step}"></i>`);
+    if (step === 1) {
+      const seg = root.querySelector('.seg[aria-label="Mode de révision"]');
+      if (seg) {
+        seg.insertAdjacentHTML('beforebegin', '<p class="eq-s1-head">Que veux-tu faire ?</p>');
+        seg.querySelectorAll('[data-sys="mode"]').forEach(b => { if (MODE_TXT[b.dataset.v]) b.innerHTML = `<b>${MODE_NOM[b.dataset.v]}</b><small>${MODE_TXT[b.dataset.v]}</small>`; });
+      }
+    }
+    if (step === 2) {
+      root.insertAdjacentHTML('afterbegin', `<button class="link eq-back" data-eq="choix">← Changer d’exercice</button>`);
+      const top = root.querySelector('.sx-top');
+      const head = root.querySelector('.sx-head');
+      if (head) head.insertAdjacentHTML('afterend', `<p class="eq-s2-head"><b>${MODE_NOM[v]}</b> · poste ${V().role}. Choisis comment tu veux voir le terrain.</p>`);
+      const side = root.querySelector('.sx-side');
+      const bar = root.querySelector('.v3-bar');
+      if (side && bar) side.insertAdjacentHTML('afterend', `<div class="eq-vue"><span class="small"><b>Vue</b></span></div>`), root.querySelector('.eq-vue').appendChild(bar);
+      if (v === 'place' && root.querySelector('.eq-vue')) root.querySelector('.eq-vue').insertAdjacentHTML('beforeend', '<p class="small muted eq-conseil">Pour glisser ta joueuse, le <b>Tableau</b> est le plus pratique.</p>');
+      const def = root.querySelector('[data-sys="show-def"]');
+      if (def) root.querySelector('.eq-vue') ? root.querySelector('.eq-vue').appendChild(def) : null;
+      root.insertAdjacentHTML('beforeend', `${nomsHTML()}<button class="btn primary eq-go" data-eq="go">C’est parti →</button>`);
+    }
+    if (step === 3) {
+      const grid = root.querySelector('.sx-grid');
+      const sys = root.querySelector('#sysTitle');
+      if (grid) grid.insertAdjacentHTML('afterbegin', `<div class="eq-s3-bar"><button class="link" data-eq="reglages">← Réglages</button><span><b>${sys ? esc(sys.textContent) : ''}</b> · ${MODE_NOM[v]}</span></div>`);
+    }
+  }
+  function apply() {
+    const v = view();
+    if (!v) step = 0;
+    else if (!lastView || !REVUE.includes(lastView)) step = 1;   // on arrive d'une liste : on commence par le choix
+    lastView = v;
+    ['eq-s1', 'eq-s2', 'eq-s3'].forEach((c, i) => document.body.classList.toggle(c, step === i + 1));
+    decorate();
+    checkTip();
+  }
+  let inner = false;
+  function goStep(n) {
+    step = n;
+    // On redessine la page sans rien retirer au sort (postes interchangeables, côté) : les prénoms
+    // et la vue choisie sont pris en compte, et le terrain prend sa taille. « toggle-alt » ne sert qu'à l'éditeur.
+    const root = $('#sysRoot'), v = V();
+    if (root && v) {
+      const alt = v.showAlt, b = document.createElement('button');
+      b.dataset.sys = 'toggle-alt'; b.hidden = true; root.appendChild(b);
+      inner = true; b.click(); inner = false;
+      v.showAlt = alt; b.remove();
+    }
+    apply();
+    window.scrollTo(0, 0);
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+  }
+  // En capture : avant que l'appli redessine la page (sinon le bouton cliqué n'est plus dans la page)
+  document.addEventListener('click', e => {
+    const m = e.target.closest('#sysRoot [data-sys="mode"]');
+    if (m && step === 1 && !inner) { step = 2; setTimeout(apply, 0); }   // on passe aux réglages
+  }, true);
+  document.addEventListener('click', e => {
+    const q = e.target.closest('[data-eq]');
+    if (!q) return;
+    e.preventDefault();
+    const a = q.dataset.eq;
+    if (a === 'choix') goStep(1); else if (a === 'go') goStep(3); else if (a === 'reglages') goStep(2);
+  });
+  document.addEventListener('change', e => { const i = e.target.closest('[data-eqnom]'); if (i) setNom(+i.dataset.eqnom, i.value); });
+
   /* ---------- Astuces : quelques mots, la première fois qu'on arrive sur chaque page ---------- */
   const TIPS = {
     list: { t: 'Pour commencer', s: 1, h: 'Touche ton <b>numéro</b> (1 à 5), puis <b>Réviser</b> sous un système.' },
@@ -122,7 +222,7 @@
   function hideTip() { const el = $('#eqTip'); if (el) el.remove(); }
   function checkTip() {
     const v = window.Systemes && Systemes._test && Systemes._test.V ? Systemes._test.V.view : null;
-    const page = $('#screenSystems.active') && TIPS[v] ? v : null;
+    const page = !$('#screenSystems.active') || !TIPS[v] ? null : v === 'list' || step === 3 ? v : null;   // l'astuce d'un exercice : pendant la séance
     if (page === tipPage) return;
     if ($('#eqTip')) { try { localStorage.setItem(tipKey(tipPage), '1'); } catch (e) { /* stockage bloqué */ } }   // vue une fois : elle ne revient pas
     tipPage = page; hideTip();
@@ -145,9 +245,9 @@
     if (window.closeModal) closeModal();
     toList(); addButton();
     const root = $('#sysRoot');
-    if (root) new MutationObserver(checkTip).observe(root, { childList: true });
-    new MutationObserver(checkTip).observe(document.querySelector('main') || document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
-    checkTip();
+    if (root) new MutationObserver(apply).observe(root, { childList: true });
+    document.querySelectorAll('main > .screen').forEach(sc => new MutationObserver(apply).observe(sc, { attributes: true, attributeFilter: ['class'] }));
+    apply();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else start();
 })();

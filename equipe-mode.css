@@ -27,3 +27,63 @@
 .eq-tip-row .btn { min-height: 40px; padding: 4px 20px; }
 @keyframes eqTip { from { opacity: 0; transform: translate(-50%, 12px); } }
 body:has(#eqTip) main { padding-bottom: 190px; }   /* on peut faire défiler la page au-dessus de l’astuce */
+
+/* ---------- Parcours : 1 choix, 2 réglages, 3 séance ---------- */
+.v3-full { display: none !important; }   /* la séance remplace le grand écran */
+
+/* 1. Choix de l'exercice */
+body.eq-s1 #sysRoot :is(.sx-swapline, .sx-side, .sx-lines, .sx-grid) { display: none !important; }
+.eq-s1-head { margin: 6px 0 8px; font-family: var(--hand); font-size: 24px; font-weight: 700; }
+body.eq-s1 #sysRoot .seg[aria-label="Mode de révision"] { grid-template-columns: minmax(0, 1fr) !important; gap: 10px; margin-bottom: 18px !important; }
+body.eq-s1 #sysRoot .seg[aria-label="Mode de révision"] button { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 12px 16px; min-height: 64px; }
+body.eq-s1 #sysRoot .seg[aria-label="Mode de révision"] button b { font-size: 19px; }
+body.eq-s1 #sysRoot .seg[aria-label="Mode de révision"] button small { font-size: 14.5px; font-weight: 400; opacity: .85; }
+body.eq-s1 #sysRoot .seg[aria-label="Mode de révision"] button[aria-pressed="true"] { background: var(--white); color: var(--ink); }
+
+/* 2. Réglages */
+body.eq-s2 #sysRoot :is(.sx-back, .seg[aria-label="Mode de révision"], .sx-rolebox, .sx-grid) { display: none !important; }
+.eq-back { margin-bottom: 4px; padding-left: 0; }
+.eq-s2-head { margin: 0 0 12px; font-size: 16px; }
+.eq-vue { margin: 14px 0 4px; }
+.eq-vue > .small { display: block; margin-bottom: 6px; }
+.eq-vue .v3-bar { margin-bottom: 4px; }
+.eq-vue .sx-names { padding-left: 0; }
+.eq-noms { margin: 16px 0 6px; padding: 10px 14px; background: var(--white); border: 2.5px solid var(--ink); border-radius: var(--w2); }
+.eq-noms summary { cursor: pointer; font-weight: 700; }
+.eq-noms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+.eq-noms label { display: flex; align-items: center; gap: 8px; }
+.eq-noms label b { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 2.5px solid var(--ink); border-radius: 50%; font-family: var(--hand); }
+.eq-noms input { min-width: 0; flex: 1; font: inherit; padding: 6px 8px; border: 2px solid var(--line); border-radius: 8px; background: var(--paper); }
+.eq-go { width: 100%; min-height: 54px; margin-top: 14px; font-size: 19px; }
+
+/* 3. Séance : le terrain et le texte remplissent l'écran */
+body.eq-s3 { overflow: hidden; }
+body.eq-s3 .topbar, body.eq-s3 #sysRoot :is(.sx-back, .sx-top, .sx-lines, .v3-bar, .v3-help, .sx-legend, .sx-names) { display: none !important; }
+body.eq-s3 #sysRoot .sx-grid { position: fixed; inset: 0; z-index: 30; margin: 0; max-width: none; padding: 6px 10px 10px; background: var(--paper);
+  display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); align-items: stretch; }
+.eq-s3-bar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; font-size: 15px; }
+.eq-s3-bar .link { padding-left: 0; }
+.eq-s3-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.eq-s3 #sysRoot .sx-grid > div:not(.sx-panel):not(.eq-s3-bar) { min-height: 0; }
+body.eq-s3 #sysRoot .sx-panel { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-bottom: 6px; }
+body.eq-s3 #sysRoot .sx-board { max-height: none; }
+/* Téléphone couché, tablette, ordinateur : le terrain à gauche, le texte à droite */
+@media (min-aspect-ratio: 1/1) {
+  body.eq-s3 #sysRoot .sx-grid { grid-template-columns: minmax(0, 1fr) minmax(260px, 36%); grid-template-rows: auto minmax(0, 1fr); }
+  body.eq-s3 #sysRoot .sx-grid > div:not(.sx-panel):not(.eq-s3-bar) { display: flex; flex-direction: column; justify-content: center; }
+  body.eq-s3 #sysRoot :is(.v3, .v3-stage) { height: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  body.eq-s3 #sysRoot .v3-haut .sx-board { height: 100%; width: 100%; min-height: 0; }          /* Tableau : le terrain remplit la place */
+  body.eq-s3 #sysRoot .v3:not(.v3-haut) canvas { height: 100%; aspect-ratio: auto; min-height: 0; }   /* 3D : l'image remplit, le petit plan reste en coin */
+  body.eq-s3 #sysRoot .v3-drag:not(.v3-haut) canvas { height: 52%; }                               /* Mon poste en 3D : l'image en haut, le tableau à glisser dessous */
+  body.eq-s3 #sysRoot .v3-drag:not(.v3-haut) .sx-board { height: 46%; min-height: 0; }
+}
+body.eq-s3 .eq-tip { z-index: 35; }
+body.eq-s1 #sysRoot .sx-top { display: flex; flex-direction: column; }
+body.eq-s1 #sysRoot .sx-rolebox { order: 1; margin-bottom: 6px; }
+body.eq-s1 #sysRoot .eq-s1-head { order: 2; }
+body.eq-s1 #sysRoot .seg[aria-label="Mode de révision"] { order: 3; }
+/* Séance : des boutons compacts, le texte en haut du panneau */
+body.eq-s3 #sysRoot .sx-panel { align-content: start; align-self: stretch; }
+body.eq-s3 #sysRoot .sx-panel .btn, body.eq-s3 #sysRoot .sx-panel .seg button { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+body.eq-s3 #sysRoot .sx-cap { min-height: 0; }
+.eq-conseil { margin: 6px 0 0; }

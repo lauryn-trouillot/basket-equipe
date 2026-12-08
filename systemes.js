@@ -283,7 +283,7 @@ function mirror(sys) {
 function permLabel(perm) {
   if (!perm) return '';
   const ch = ROLES.filter(r => perm[r] !== r);
-  return ch.length === 2 ? `${cap(who(ch[0]))} et ${who(ch[1])} échangent leurs places.` : ch.map(r => `${cap(who(perm[r]))} à la place ${nameOf(r) ? `de ${who(r)}` : `du ${r}`}`).join(', ') + '.';
+  return ch.length === 2 ? `${cap(who(ch[0]))} et ${who(ch[1])} échangent leurs places.` : ch.map(r => `${cap(who(perm[r]))} à la place ${ofWho(r)}`).join(', ') + '.';
 }
 /** Déroule une ligne : une « image » par temps, avec positions avant/après et porteur de balle. */
 function frames(sys, id = MAIN) {
