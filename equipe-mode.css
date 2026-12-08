@@ -1,0 +1,8 @@
+/* Version équipe : seulement la révision des systèmes */
+.sx-modes,
+.topbar [data-cmd="course"], .topbar [data-cmd="help"], .topbar [data-cmd="report"],
+[data-sys="edit"], [data-sys="menu"], [data-sys="new"], [data-sys="team"], [data-sys="example"], [data-sys="names"],
+.sx-filebox, .sx-tools,
+[data-sys="mode"][data-v="play"] { display: none !important; }
+.seg[aria-label="Mode de révision"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.brand-txt small { visibility: hidden; }

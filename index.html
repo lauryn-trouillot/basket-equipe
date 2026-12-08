@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f1">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Entraînement décisionnel au basket : la triple menace à l'aile, avec un coach qui sépare la décision du résultat.">
+<title>Triple Menace · Coach décisionnel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Kalam (écriture à la main) réservée aux titres et aux schémas ; Atkinson Hyperlegible pour tout le texte d'interface -->
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   SYSTÈME DE DESIGN — « tableau blanc du coach »
+   Fond blanc cassé, feutre noir pour le texte, trois feutres de couleur qui ont
+   chacun un rôle fixe : bleu = mon équipe et le coach, rouge = la défense et
+   l'erreur, vert = ce qui est juste. Notation des coachs sur le terrain :
+   O = attaque, X = défense, ligne en zigzag = dribble. Cadres légèrement
+   irréguliers, traits arrondis, aucune ombre, aucun dégradé, aucun flou.
+   Contrastes vérifiés (≥ 4,9:1 sur le fond et sur le blanc) : encre 15,5 ·
+   gris 8,1 · bleu 6,6 · rouge 5,5 · vert 4,9 · ambre 5,9.
+   ========================================================================= */
+:root{
+  color-scheme:light;
+  --paper:#f6f6f1; --white:#ffffff; --ink:#1d1d1f; --grey:#4a4a4f; --line:#9a9a9f; --faint:#b9b9b4;
+  --blue:#1f4fbf; --red:#c21f36; --green:#1e7a44; --amber:#8a5200;
+  --blue-t:#e6ecfa; --red-t:#fbe4e7; --green-t:#e0f1e7; --amber-t:#f7ecd5;
+  /* Alias sémantiques conservés pour le script */
+  --text:var(--ink); --text-2:var(--grey); --text-3:var(--grey);
+  --good:var(--green); --mid:var(--amber); --bad:var(--red); --volt:var(--green); --def:var(--red);
+  /* Cadres « tracés à la main » : quatre variantes de rayons irréguliers */
+  --w1:14px 5px 12px 6px / 6px 12px 5px 14px;
+  --w2:6px 13px 5px 12px / 12px 5px 14px 6px;
+  --w3:12px 6px 14px 5px / 5px 14px 6px 12px;
+  --w4:5px 12px 6px 14px / 14px 6px 12px 5px;
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
+  --t-fast:.14s; --t-med:.3s; --t-slow:.6s;
+  --hand:'Kalam','Comic Sans MS','Segoe Print',cursive;
+  --ui:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --gutter:16px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.modal-open{overflow:hidden}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--hand);font-weight:700;line-height:1.05;margin:0}
+p{margin:0}
+b,strong{font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.muted{color:var(--grey)} .small{font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--grey)}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Fond : rien (un tableau blanc est blanc) ---------- */
+.arena{display:none}
+
+/* ---------- Barre du haut ---------- */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px var(--gutter) 10px;padding-top:calc(12px + env(safe-area-inset-top));
+  background:var(--paper);border-bottom:3px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{flex:none}
+.brand{padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.brand-txt{min-width:0}
+.brand-name{display:block;font-family:var(--hand);font-weight:700;font-size:28px;line-height:1;white-space:nowrap}
+.brand-name span{color:var(--blue)}
+.home-link{padding-left:0}
+.brand small{display:block;margin-top:2px;font-size:13px;color:var(--grey);white-space:nowrap}
+.tools{display:flex;gap:6px;flex:none}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:44px;padding:0 10px;
+  border:2px solid var(--ink);border-radius:50% 44% 52% 47% / 47% 53% 45% 50%;background:transparent;color:var(--ink);cursor:pointer;
+  font-family:var(--hand);font-weight:700;font-size:22px;line-height:1;transition:background var(--t-fast),transform var(--t-fast)}
+.tool:nth-child(2){border-radius:47% 53% 45% 50% / 50% 44% 52% 47%}
+.tool:nth-child(3){border-radius:52% 47% 50% 44% / 45% 50% 47% 53%}
+.tool:nth-child(4){border-radius:46% 52% 44% 50% / 52% 46% 50% 48%}
+.tool:hover{background:var(--white)}
+.tool:active{transform:scale(.93)}
+.tool .lbl{display:none;font-family:var(--ui);font-size:15px;font-weight:700;padding-right:2px}
+.tool.round{padding:0;width:44px}
+@media(min-width:720px){.tool .lbl{display:inline}}
+@media(max-width:520px){.brand small,.brand svg{display:none}.brand-name{font-size:25px}}
+@media(max-width:380px){.brand-name{font-size:22px}.tools{gap:4px}}
+
+main{max-width:760px;margin:0 auto;padding:16px var(--gutter) 0}
+.screen{display:none;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.screen.active{display:block;animation:enter var(--t-med) var(--ease)}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- Briques communes ---------- */
+.card{position:relative;background:var(--white);border:2.5px solid var(--ink);border-radius:var(--w1);padding:16px}
+.card:nth-of-type(2n){border-radius:var(--w2)}
+.card + .card{margin-top:16px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-title h3{font-size:26px}
+.slash{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border:2px solid var(--ink);border-radius:var(--w3);font-size:14px;font-weight:700;background:var(--white);color:var(--ink)}
+.pill.orange{border-color:var(--blue);color:var(--blue);background:var(--blue-t)}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 20px;
+  border:2.5px solid var(--ink);border-radius:10px 4px 12px 5px / 5px 12px 4px 10px;background:var(--white);color:var(--ink);
+  font-family:var(--ui);font-weight:700;font-size:18px;line-height:1.1;cursor:pointer;transition:transform var(--t-fast) var(--ease),background var(--t-fast)}
+.btn:hover{background:var(--blue-t)}
+.btn:active{transform:translateY(2px) rotate(-.4deg)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:#34343a}
+.btn.ghost{background:transparent;border-color:var(--line);border-style:dashed}
+.btn.ghost:hover{background:var(--white)}
+.btn.block{width:100%}
+.btn .ico{width:22px;height:22px;stroke-width:2.6}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn-row .btn{flex:1 1 140px}
+.link{background:none;border:0;color:var(--blue);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer;padding:12px 6px;min-height:44px;font-size:16px;font-weight:700}
+/* Interrupteur : une pastille tracée au feutre */
+.switch{position:relative;display:inline-block;width:56px;height:32px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.switch span{position:absolute;inset:0;border:2.5px solid var(--ink);border-radius:50% 46% 52% 48% / 52% 48% 46% 50%;background:var(--white);transition:background var(--t-med);pointer-events:none}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:transform var(--t-med) var(--ease)}
+.switch input:checked + span{background:var(--blue-t);border-color:var(--blue)}
+.switch input:checked + span::after{transform:translateX(24px);background:var(--blue)}
+.switch input:focus-visible + span{outline:3px solid var(--blue);outline-offset:3px}
+
+/* Dock bas : commande principale dans la zone du pouce */
+.dock{position:sticky;bottom:0;z-index:20;margin:16px calc(-1 * var(--gutter)) 0;padding:12px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+  background:var(--paper);border-top:2px dashed var(--line)}
+@media(min-width:900px){.dock{position:static;background:none;border-top:0;margin:16px 0 0;padding:0}}
+
+/* =========================================================================
+   ÉCRAN 1 · RÉGLAGES
+   ========================================================================= */
+.setup-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:900px){main{max-width:1140px}.setup-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}}
+.hero{padding:4px 2px 6px}
+.hero h2{margin-top:6px;font-size:clamp(40px,12vw,68px);line-height:1}
+.hero h2 .l2{display:block;color:var(--blue)}
+.hero p{margin-top:12px;max-width:54ch;font-size:16.5px}
+.player-card{margin-top:16px}
+.pc-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center}
+.ovr{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding-right:4px}
+.ovr b{font-family:var(--hand);font-size:76px;font-weight:700;line-height:.95;color:var(--blue);font-variant-numeric:tabular-nums}
+.ovr .k{font-size:14px;color:var(--grey)}
+.ovr .pos{margin-top:4px;font-family:var(--hand);font-size:24px;font-weight:700;line-height:1}
+.ovr .hand{margin-top:8px}
+.radar{width:100%;max-width:250px;height:auto;justify-self:end;overflow:visible}
+.radar .grid{fill:none;stroke:var(--faint);stroke-width:1.4;stroke-dasharray:3 4}
+.radar .axis{stroke:var(--faint);stroke-dasharray:3 4}
+.radar .area{fill:var(--blue);fill-opacity:.16;stroke:var(--blue);stroke-width:2.6;stroke-linejoin:round}
+.radar .pt{fill:var(--blue)}
+.radar text{font-family:var(--hand);font-size:14.5px;font-weight:400;fill:var(--grey);text-anchor:middle;dominant-baseline:central}
+.radar text.v{font-size:17px;font-weight:700;fill:var(--ink);text-transform:none}
+.radar text:not(.v){text-transform:lowercase}
+/* Sélecteurs */
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.seg button{min-height:52px;border:2.5px solid var(--ink);background:var(--white);cursor:pointer;color:var(--ink);font-family:var(--ui);font-weight:700;font-size:17px;transition:background var(--t-fast)}
+.seg button:nth-child(1){border-radius:var(--w1)}.seg button:nth-child(2){border-radius:var(--w2)}.seg button:nth-child(3){border-radius:var(--w3)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.def-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.def-opt{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px 12px 12px;border:2.5px solid var(--ink);background:var(--white);color:var(--ink);cursor:pointer;
+  border-radius:var(--w1);transition:background var(--t-fast),border-color var(--t-fast)}
+.def-opt:nth-child(2){border-radius:var(--w2)}.def-opt:nth-child(3){border-radius:var(--w3)}.def-opt:nth-child(4){border-radius:var(--w4)}.def-opt:nth-child(5){border-radius:var(--w1)}
+.def-opt:active{background:var(--blue-t)}
+.def-opt .top{display:flex;align-items:center;gap:8px}
+.def-opt .ico{width:22px;height:22px;color:var(--red)}
+.def-opt b{font-family:var(--hand);font-size:21px;font-weight:700;line-height:1.05}
+.def-opt span.d{font-size:14px;line-height:1.3}
+.def-opt[aria-pressed="true"]{border-color:var(--blue);border-width:3.5px;padding:9px 11px 11px;background:var(--blue-t)}
+.def-opt.full{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px}
+.def-opt.full .ico{color:var(--blue)}
+.mini-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:2px}
+.mini-bars i{display:block;height:9px;border:1.8px solid var(--ink);border-radius:3px 5px 4px 5px;overflow:hidden;position:relative}
+.mini-bars i::after{content:"";position:absolute;inset:0;width:var(--v);background:repeating-linear-gradient(-45deg,var(--red) 0 2px,transparent 2px 5px)}
+.mini-legend{display:flex;justify-content:space-between;gap:2px;font-size:10px;font-weight:700;color:var(--grey)}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch-row b{font-size:17px}
+
+/* =========================================================================
+   ÉCRAN 2 · POSSESSION
+   ========================================================================= */
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:900px){.game-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:28px;align-items:start}.col-court{position:sticky;top:96px}}
+/* Tableau de marque : chrono à gauche, contexte au centre, points à droite */
+.scorebug{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:end;margin:2px 0 6px}
+.sb-clock{position:relative;display:flex;flex-direction:column;min-width:78px}
+.sb-lbl{font-size:14px;color:var(--grey)}
+.sb-clock b{font-family:var(--hand);font-size:48px;font-weight:700;line-height:.95;font-variant-numeric:tabular-nums}
+.sb-clock b::after{content:" s";font-size:.7em}
+.sb-bar{display:none}
+.sb-clock.warn b{color:var(--amber)}
+.sb-clock.danger b{color:var(--red);animation:wiggle .5s ease-in-out infinite alternate}
+@keyframes wiggle{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.sb-clock.buzz{animation:buzz .45s ease 3}
+@keyframes buzz{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.sb-mid{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;text-align:center}
+.sb-title{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;flex-wrap:wrap}
+.sb-title span:first-child{font-family:var(--hand);font-size:19px;font-weight:700;line-height:1.1}
+.sb-sub{font-size:13px;color:var(--grey);line-height:1.25}
+/* Décisions restantes : traits de feutre, pleins puis en pointillés */
+.pips{display:flex;gap:11px;margin-top:3px;height:26px;align-items:center}
+.pip{width:4px;height:23px;border-radius:3px;background:var(--ink);transform:rotate(-2deg)}
+.pip:nth-child(even){transform:rotate(1.5deg)}
+.pip:not(.used){background:repeating-linear-gradient(180deg,var(--faint) 0 4px,transparent 4px 8px)}
+.sb-score{display:flex;flex-direction:column;align-items:flex-end;min-width:64px}
+.sb-score b{display:inline-block;font-family:var(--hand);font-size:48px;font-weight:700;line-height:.95;font-variant-numeric:tabular-nums}
+.sb-score b.bump{animation:flip .5s var(--spring)}
+@keyframes flip{0%{transform:translateY(60%) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.streak{flex:none;display:inline-flex;align-items:center;gap:4px;padding:0 8px 0 6px;border:2px solid var(--green);border-radius:var(--w3);color:var(--green);font-size:13.5px;font-weight:700;animation:pop .4s var(--spring)}
+.streak .ico{width:14px;height:14px;stroke-width:2.6}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:400px){.sb-clock{min-width:68px}.sb-clock b,.sb-score b{font-size:42px}.sb-title span:first-child{font-size:17px}.sb-score{min-width:52px}}
+
+/* Terrain : directement sur le tableau, sans cadre */
+.court-card{position:relative;margin-top:4px}
+.court-card.shake{animation:shake .35s ease}
+@keyframes shake{20%{transform:translate(-4px,1px)}40%{transform:translate(4px,-1px)}60%{transform:translate(-3px,0)}80%{transform:translate(2px,1px)}}
+#court{display:block;width:100%;height:auto;touch-action:manipulation}
+.chalk{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.chalk.dashed{stroke-dasharray:6 7}
+.board{fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round}
+.rim{fill:none;stroke:var(--ink);stroke-width:2.4}
+.rim.flash{animation:rimflash .9s ease}
+@keyframes rimflash{30%{stroke-width:8;stroke:var(--green)}}
+.court-label{fill:var(--grey);font-family:var(--hand);font-size:15px;text-anchor:middle}
+.dir-label{fill:var(--grey);font-family:var(--hand);font-weight:700;font-size:16px;text-anchor:middle;transition:opacity var(--t-med);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.token{transition:transform .55s var(--ease)}
+.no-anim .token,.no-anim .def .body{transition:none!important}
+.tnum{font-family:var(--hand);font-weight:700;font-size:16px;text-anchor:middle;dominant-baseline:central;fill:var(--blue)}
+/* Attaque : des O bleus (la joueuse, plus épais) */
+.me .disc{fill:var(--paper);stroke:var(--blue);stroke-width:2.7}
+.me .tnum{font-size:19px}
+.me .halo{fill:none;stroke:var(--blue);stroke-width:2.4;transform-box:fill-box;transform-origin:center;animation:halo 2s ease-out infinite}
+@keyframes halo{0%{transform:scale(1);opacity:.7}100%{transform:scale(2);opacity:0}}
+.mate .disc{fill:var(--paper);stroke:var(--blue);stroke-width:2.6}
+.mate .name{fill:var(--grey);font-family:var(--hand);font-size:14px;text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.mate .free{fill:var(--green);font-family:var(--hand);font-weight:700;font-size:17px;text-anchor:middle;opacity:0;transition:opacity var(--t-med);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.mate.open .disc{stroke:var(--green);stroke-width:3.6;fill:var(--green-t)}
+.mate.open .tnum{fill:var(--green)}
+.mate.open .free{opacity:1}
+/* Défense : vue du dessus, au feutre (appuis.js) */
+.def .body{transform-box:fill-box;transform-origin:center;transition:transform .45s var(--ease)}
+.def .hit{fill:transparent}
+.sym{--sc:var(--red);transition:transform .4s var(--ease)}
+.sym .dos,.sym .tete{fill:var(--paper);stroke:var(--sc);stroke-width:2.4;stroke-linejoin:round}
+.sym .tete{fill:var(--sc)}
+.sym path{fill:none;stroke:var(--sc);stroke-width:3.4;stroke-linecap:round}
+.sym .pied{stroke-width:4.4;transition:transform .3s var(--ease)}
+.sym .bras,.sym .main{opacity:0;stroke-width:3;transition:opacity .2s}
+.sym.droit .pd,.sym.gauche .pg{transform:translateX(6.5px)}
+.sym.droit .pg,.sym.gauche .pd{transform:translateX(-5px)}
+.sym.bras-l .bras,.sym.main-g .mg,.sym.main-d .md{opacity:1}
+.no-anim .sym,.filming .sym{transition:none}
+.tag{font-family:var(--hand);font-weight:700;font-size:15px;text-anchor:middle;text-transform:lowercase;fill:var(--red);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.help-def{opacity:.7;transition:transform .55s var(--ease),opacity var(--t-med)}
+.help-def .radarRing{fill:none;stroke:var(--red);stroke-width:2.2;opacity:0;transform-box:fill-box;transform-origin:center}
+.help-def.on{opacity:1}
+.help-def.on .radarRing{animation:ring 1.4s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.4);opacity:0}}
+#ball{fill:var(--blue);stroke:none}
+/* Dribble : ligne en zigzag fléchée, comme sur un schéma de coach */
+.drive-arrow{fill:none;stroke:var(--blue);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:opacity var(--t-med)}
+.door{stroke:var(--red);stroke-width:3.8;stroke-linecap:round;opacity:.9;transition:opacity var(--t-med)}
+.float-txt{font-family:var(--hand);font-weight:700;font-size:34px;text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-width:7px;stroke-linejoin:round;opacity:0;pointer-events:none}
+.float-txt.go{animation:floatUp 1.4s var(--ease) forwards}
+@keyframes floatUp{0%{opacity:0;transform:translateY(10px) scale(.7) rotate(-6deg)}15%{opacity:1;transform:translateY(0) scale(1.08) rotate(-4deg)}70%{opacity:1}100%{opacity:0;transform:translateY(-22px) scale(1) rotate(-4deg)}}
+
+/* Fiche défenseur (repérage) */
+.def-card{margin-top:10px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px 14px;align-items:center;background:var(--white);border:2.5px solid var(--ink);border-radius:var(--w2);padding:12px 14px}
+.def-card .who b{display:block;margin-top:2px;font-family:var(--hand);font-size:25px;font-weight:700;line-height:1;color:var(--red)}
+.def-card .who span{display:block;margin-top:4px;font-size:14px;line-height:1.3}
+.attrs{display:grid;gap:7px}
+.attr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;font-size:13.5px}
+.attr .v{font-weight:700;font-variant-numeric:tabular-nums}
+.segs{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.segs i{height:9px;border:1.6px solid var(--ink);border-radius:2px 3px 2px 3px}
+.segs i.on{background:var(--ink)}
+.segs i.hi{background:var(--red);border-color:var(--red)}
+
+/* Lecture de la situation : une liste simple, comme au tableau */
+.chips{display:flex;flex-direction:column;gap:4px;margin-top:6px;font-size:16.5px;line-height:1.35}
+.chip{display:block}
+.chip .k{font-weight:700}
+.chip .k::after{content:" :"}
+.chip b{font-weight:400;margin-left:.3em}
+.chip.hot b,.chip.warm b{color:var(--red);font-weight:700}
+.chip.cool b{color:var(--green);font-weight:700}
+.prompt{margin:16px 0 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.prompt h3{margin-top:2px;font-size:36px}
+.prompt .alert{display:inline-flex;align-items:center;gap:6px;padding:2px 12px;border:2.5px solid var(--red);border-radius:50% 46% 52% 44% / 52% 48% 46% 50%;color:var(--red);font-weight:700;font-size:14.5px;white-space:nowrap}
+.prompt .alert.warn{border-color:var(--amber);color:var(--amber);border-style:dashed}
+
+/* Boutons d'action : cases blanches au contour irrégulier */
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.action{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:66px;padding:9px 12px 10px;
+  border:2.5px solid var(--ink);background:var(--white);color:var(--ink);text-align:left;cursor:pointer;
+  transition:transform var(--t-fast) var(--ease),background var(--t-fast);animation:dealIn .4s var(--ease) backwards}
+.action:nth-child(1){border-radius:14px 5px 12px 6px / 6px 12px 5px 14px}
+.action:nth-child(2){border-radius:6px 13px 5px 12px / 12px 5px 14px 6px}
+.action:nth-child(3){border-radius:12px 6px 14px 5px / 5px 14px 6px 12px}
+.action:nth-child(4){border-radius:5px 12px 6px 14px / 14px 6px 12px 5px}
+.action:nth-child(5){border-radius:13px 6px 12px 5px / 5px 12px 6px 13px}
+.action:nth-child(6){border-radius:6px 14px 5px 12px / 12px 5px 13px 6px}
+.action:nth-child(2){animation-delay:.04s}.action:nth-child(3){animation-delay:.08s}.action:nth-child(4){animation-delay:.12s}.action:nth-child(5){animation-delay:.16s}.action:nth-child(6){animation-delay:.2s}
+@keyframes dealIn{from{opacity:0;transform:translateY(8px)}}
+.action:hover{background:var(--blue-t)}
+.action:active{transform:translateY(2px) rotate(-.5deg);background:var(--blue-t)}
+.action[disabled]{opacity:.55;cursor:default}
+.action .ah{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
+.action .ah .ico{width:21px;height:21px;color:var(--ink);stroke-width:2.2}
+.action .lbl{min-width:0;overflow-wrap:break-word;font-weight:700;font-size:17px;line-height:1.1}
+.action .key{margin-left:auto;display:none;min-width:22px;height:22px;padding:0 5px;border:2px solid var(--line);border-radius:6px 8px 6px 8px;color:var(--grey);font-size:12px;font-weight:700;align-items:center;justify-content:center}
+@media(hover:hover) and (pointer:fine) and (min-width:600px){.action .key{display:inline-flex}}
+.action .sub{font-family:var(--hand);font-size:15.5px;color:var(--blue);line-height:1.2}
+.action .tip{display:none;position:relative;margin-top:7px;padding:5px 9px;background:var(--paper);border:1.8px dashed var(--line);border-radius:8px 4px 8px 5px;font-size:14px;line-height:1.3;font-weight:400;color:var(--ink)}
+body.beginner .action .tip{display:block}
+.mini-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;padding-top:10px;border-top:2px dashed var(--line)}
+.mini-switch{display:flex;align-items:center;gap:10px;font-size:15px}
+
+/* Verdict : A, la décision (entourée au feutre) puis B, l'exécution */
+.feedback{display:grid;gap:0}
+.fb{position:relative;padding:10px 0 14px;animation:enter var(--t-med) var(--ease)}
+.fb + .fb,.fb + .coach-line{border-top:2px dashed var(--line);margin-top:6px;padding-top:14px}
+.step{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--grey)}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border:2px solid var(--blue);border-radius:50% 46% 52% 48% / 48% 52% 46% 50%;color:var(--blue);font-family:var(--hand);font-weight:700;font-size:15px;line-height:1}
+.stamp{display:inline-flex;align-items:center;gap:8px;margin:12px 0 10px 4px;padding:3px 22px 5px 14px;border:3px solid currentColor;border-radius:50% 46% 52% 44% / 54% 46% 50% 46%;
+  font-family:var(--hand);font-size:32px;font-weight:700;line-height:1.1;animation:stamp .5s var(--spring) both}
+.stamp .ico{width:24px;height:24px;stroke-width:3.2}
+@keyframes stamp{0%{transform:scale(1.6) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+.v-bon{color:var(--green)} .v-moyen{color:var(--amber)} .v-mauvais{color:var(--red)}
+.stamp.v-moyen{border-style:dashed}
+.stamp.v-mauvais{border-width:4px}
+.fb p b{font-weight:700}
+.best{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:15px;padding:8px 10px;background:var(--white);border:2px dashed var(--line);border-radius:8px 4px 8px 5px}
+.best .ico{width:18px;height:18px;margin-top:2px;color:var(--blue);stroke-width:2.8}
+.best b{color:var(--blue)}
+.prob{margin-top:10px;font-size:15px}
+.prob b{font-variant-numeric:tabular-nums;font-weight:700}
+.meter{position:relative;height:18px;border:2px solid var(--ink);border-radius:4px 7px 5px 6px;margin-top:6px;background:var(--white);overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:repeating-linear-gradient(-45deg,var(--ink) 0 2px,transparent 2px 7px);transition:width .9s var(--ease)}
+.result{display:flex;align-items:center;gap:8px;font-family:var(--hand);font-weight:700;font-size:28px;line-height:1.1;margin:12px 0 4px;animation:pop .4s var(--spring)}
+.result .ico{width:24px;height:24px;stroke-width:3.2}
+.result.ok{color:var(--green)} .result.ko{color:var(--red)}
+.rolling{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--grey)}
+.rolling .ball{width:20px;height:20px;border-radius:50%;background:var(--blue);animation:bounce .5s ease-in-out infinite alternate}
+@keyframes bounce{from{transform:translateY(-5px)}to{transform:translateY(4px) scaleY(.88)}}
+/* Le coach parle au feutre bleu, sans boîte */
+.coach-line{padding:12px 0 4px;color:var(--blue);font-family:var(--hand);font-size:19px;line-height:1.3;animation:enter var(--t-med) var(--ease)}
+.avatar{display:none}
+.coach-line .who,.coach-line p{display:inline;font-size:inherit;font-weight:400;font-family:inherit}
+.coach-line .who::before{content:"— "}
+.coach-line .who::after{content:" : "}
+
+/* =========================================================================
+   ÉCRAN 3 · DÉBRIEF
+   ========================================================================= */
+.outcome{position:relative;padding:16px;background:var(--white);border:2.5px solid var(--ink);border-radius:var(--w1)}
+.outcome.panier{--oc:var(--green)} .outcome.rate,.outcome.contre{--oc:var(--amber)} .outcome.perte,.outcome.violation{--oc:var(--red)}
+.outcome h2{margin-top:6px;font-size:clamp(40px,12vw,60px);line-height:1;color:var(--oc);text-decoration:underline wavy;text-decoration-thickness:3px;text-underline-offset:8px}
+.outcome .pts{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.outcome .pts b{font-family:var(--hand);font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.outcome .coach-line{margin-top:10px;padding:10px 0 0;border-top:2px dashed var(--line)}
+.film-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 2px 10px}
+.film-title h3{font-size:30px}
+.timeline{list-style:none;margin:0;padding:0}
+.tl{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 10px;padding:14px 0;border-top:2px dashed var(--line)}
+.tl:first-child{border-top:0}
+.tl .n{grid-row:1/span 4;font-family:var(--hand);font-size:34px;font-weight:700;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums}
+.tl .head{font-size:14px;color:var(--grey)}
+.tl .head .t{display:inline-block;padding:0 6px;margin-right:6px;border:1.8px solid var(--ink);border-radius:5px 8px 6px 8px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.tl .line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 4px}
+.tl .act{font-family:var(--hand);font-weight:700;font-size:23px;line-height:1.1}
+.badge{padding:0 10px;font-weight:700;font-size:14px;border:2px solid currentColor;border-radius:50% 46% 52% 44% / 54% 46% 50% 46%}
+.badge.v-moyen{border-style:dashed}
+.badge.v-mauvais{border-width:3px}
+.res{font-size:14.5px;font-weight:700} .res.ok{color:var(--green)} .res.ko{color:var(--red)}
+.tl .why{font-size:15px}
+.tl .better{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:15px;font-weight:700;color:var(--blue)}
+.tl .better .ico{width:16px;height:16px;stroke-width:2.8}
+
+/* =========================================================================
+   FENÊTRE MODALE (feuille collée en bas d'écran)
+   ========================================================================= */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(29,29,31,.55);animation:fade var(--t-med) ease}
+@keyframes fade{from{opacity:0}}
+.sheet{position:relative;width:100%;min-width:0;max-width:640px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--ink);border-bottom:0;border-radius:16px 8px 0 0 / 8px 14px 0 0;animation:sheet .34s var(--ease)}
+@media(min-width:700px){.modal{align-items:center;padding:20px}.sheet{border-bottom:3px solid var(--ink);border-radius:var(--w1)}}
+@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+.sheet header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px;border-bottom:2px dashed var(--line)}
+.sheet header h2{font-size:32px}
+.sheet .body{flex:1 1 auto;min-height:0;padding:16px 16px 22px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheet .body > p + p{margin-top:10px}
+.sheet footer{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:2px dashed var(--line);background:var(--paper)}
+.sheet footer:empty{display:none}
+/* Mini-cours */
+.slide-no{display:flex;align-items:baseline;gap:8px}
+.slide-no b{font-family:var(--hand);font-size:52px;font-weight:700;line-height:.9;color:var(--blue);font-variant-numeric:tabular-nums}
+.slide-no span{font-size:14px;color:var(--grey)}
+.slide p{margin-top:10px}
+.slide h3,.slide h4{margin-top:14px;font-size:24px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;background:var(--white);border:2.5px solid var(--ink);border-radius:var(--w3);margin-top:10px;font-size:15px}
+.rule .then{display:inline-flex;align-items:center;gap:6px;font-family:var(--hand);font-weight:700;color:var(--blue);font-size:19px;text-align:right}
+.rule .then::before{content:"→";color:var(--ink);font-family:var(--ui)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:20px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);transition:background var(--t-med)}
+.dots i.on{background:var(--ink)}
+.quiz{margin-top:18px}
+.quiz-q{font-weight:700}
+.quiz-opts{display:grid;gap:10px;margin-top:10px}
+.quiz-opt{min-height:50px;padding:9px 12px;border:2.5px solid var(--ink);border-radius:var(--w1);background:var(--white);color:var(--ink);text-align:left;font-size:16px;font-weight:400;cursor:pointer;transition:background var(--t-fast)}
+.quiz-opt:nth-child(2n){border-radius:var(--w2)}
+.quiz-opt:hover:not(:disabled){background:var(--blue-t)}
+.quiz-opt:disabled{cursor:default}
+.quiz-opt.correct{border-color:var(--green);border-width:3.5px;background:var(--green-t);font-weight:700}
+.quiz-opt.wrong{border-color:var(--red);border-style:dashed;border-width:3px;background:var(--red-t);text-decoration:line-through}
+.quiz-fb{margin-top:8px;font-size:15px;font-weight:700} .quiz-fb.ok{color:var(--green)} .quiz-fb.ko{color:var(--red)}
+/* Glossaire et aide */
+.gloss{margin:0}
+.gloss div{padding:12px 0;border-bottom:2px dashed var(--line)}
+.gloss div:last-child{border-bottom:0}
+.gloss dt{font-family:var(--hand);font-weight:700;font-size:22px;color:var(--blue)}
+.gloss dd{margin:2px 0 0;font-size:15.5px}
+.analysis{display:grid;gap:10px;margin:0}
+.analysis div{padding:9px 12px 10px;background:var(--white);border:2.5px solid var(--ink);border-radius:var(--w2)}
+.analysis dt{font-family:var(--hand);font-size:17px;font-weight:700;color:var(--blue)}
+.analysis dd{margin:2px 0 0;font-size:16px}
+.analysis div.q{border-color:var(--blue);border-width:3.5px;background:var(--blue-t);border-radius:var(--w1)}
+.analysis div.q dd{font-weight:700;font-size:17px}
+/* Bilan */
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;padding:10px 12px;background:var(--white);border:2.5px solid var(--ink);border-radius:var(--w1);min-width:0}
+.tile:nth-child(2n){border-radius:var(--w2)}
+.tile .k{font-size:14px;color:var(--grey)}
+.tile b{display:block;margin-top:2px;font-family:var(--hand);font-size:42px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.tile small{display:block;margin-top:2px;font-size:13.5px;color:var(--grey)}
+.tile.wide{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.tile.hero-tile{border-color:var(--green);border-width:3.5px}
+.tile.volt b{color:var(--green)}
+.donut{width:96px;height:96px}
+.donut .tr{fill:none;stroke:var(--faint);stroke-width:9;stroke-dasharray:3 5}
+.donut .seg{fill:none;stroke-width:10;transform:rotate(-90deg);transform-origin:50% 50%}
+.donut text{font-family:var(--hand);font-weight:700;font-size:24px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.stack{display:flex;height:18px;border:2px solid var(--ink);border-radius:4px 7px 5px 6px;background:var(--white);overflow:hidden}
+.stack i{display:block;height:100%;border-right:2px solid var(--ink)}
+.stack i:last-child{border-right:0}
+.stack i:nth-child(2){background-image:repeating-linear-gradient(-45deg,rgba(246,246,241,.8) 0 2px,transparent 2px 6px)!important}
+.stack i:nth-child(3){background-image:radial-gradient(circle,rgba(246,246,241,.85) 1.4px,transparent 1.6px)!important;background-size:5px 5px!important}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+.ldot{display:inline-block;width:13px;height:13px;border:2px solid var(--ink);border-radius:3px 5px 4px 5px;margin-right:5px;vertical-align:-1px}
+.sub-title{display:flex;align-items:center;font-size:26px;margin:22px 0 10px}
+.outs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.out{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--white);border:2px solid var(--ink);border-radius:var(--w3);font-size:15px}
+.out b{font-variant-numeric:tabular-nums;font-weight:700}
+.advice{display:grid;gap:10px;counter-reset:conseil}
+.advice .item{position:relative;padding:10px 12px 12px 48px;background:var(--white);border:2.5px solid var(--ink);border-radius:var(--w2);counter-increment:conseil}
+.advice .item::before{content:counter(conseil);position:absolute;left:10px;top:8px;width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--blue);border-radius:50% 46% 52% 48% / 48% 52% 46% 50%;color:var(--blue);font-family:var(--hand);font-weight:700;font-size:17px;line-height:1}
+.advice .item b{font-family:var(--hand);font-weight:700;font-size:20px;line-height:1.15}
+.advice .item p{margin-top:3px;font-size:15px}
+
+/* =========================================================================
+   GABARIT, ADRESSE, CONFIANCE, COMPTE À REBOURS
+   ========================================================================= */
+/* Fiche joueuse : gabarit et réussite sans défenseur */
+.pc-extra{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px;margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+.pc-extra .k{display:block;font-size:14px;color:var(--grey);margin-bottom:2px}
+.pc-extra .big{display:block;font-family:var(--hand);font-weight:700;font-size:30px;line-height:1.05;color:var(--blue)}
+.shots{display:grid;gap:6px}
+.shot-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14.5px;align-items:baseline}
+.shot-row b{font-weight:700;font-variant-numeric:tabular-nums}
+.shot-row .meter{grid-column:1/-1;height:11px;margin-top:0}
+.shot-row .meter i{transition:none}
+.pc-edit{margin-top:6px;padding-left:0}
+/* Défenseur : taille et duel */
+.def-card .who .size{display:block;margin-top:8px;font-size:13.5px;font-weight:700}
+.def-card .who .duel{display:block;margin-top:2px;font-size:13.5px;font-weight:700;color:var(--grey)}
+.duel.tall{color:var(--red)}
+.duel.short{color:var(--green)}
+.def-opt span.d.size{font-size:13px;color:var(--grey);font-weight:700}
+/* Confiance (tableau de marque) */
+.conf{flex:none;padding:0 8px;border:2px solid currentColor;border-radius:var(--w3);font-size:13px;font-weight:700;line-height:1.5}
+.conf.up{color:var(--green)}
+.conf.down{color:var(--red);border-style:dashed}
+/* Rythme du compte à rebours (visible seulement hors mode débutant) */
+.rythme{margin-top:14px;padding-top:12px;border-top:2px dashed var(--line)}
+.rythme p{margin-bottom:10px}
+.rythme .seg button{font-size:15.5px;min-height:48px;padding:0 4px;white-space:nowrap}
+body.beginner .rythme{display:none}
+/* Compte à rebours de décision (en mode expert, il remplace le titre « Que fais-tu ? ») */
+.prompt:empty{display:none}
+.dtimer{margin:8px 0 10px}
+.dt-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+#dtLabel{font-family:var(--hand);font-weight:700;font-size:26px;line-height:1.1;color:var(--ink)}
+#dtLabel .dl{display:inline-flex;align-items:center;gap:6px;font-size:22px}
+#dtLabel .dl .ico{width:20px;height:20px;stroke-width:2.6}
+#dtLabel .dl.bad{color:var(--red)} #dtLabel .dl.warn{color:var(--amber)}
+.dt-row b{font-family:var(--hand);font-size:30px;font-weight:700;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt-bar{height:14px;margin-top:4px;border:2px solid var(--ink);border-radius:4px 7px 5px 6px;background:var(--white);overflow:hidden}
+.dt-bar i{display:block;height:100%;width:100%;background:repeating-linear-gradient(-45deg,var(--blue) 0 2.5px,transparent 2.5px 6px)}
+.dtimer.low .dt-bar{border-color:var(--red)}
+.dtimer.low .dt-bar i{background:repeating-linear-gradient(-45deg,var(--red) 0 3px,transparent 3px 5px)}
+.dtimer.low .dt-row b{color:var(--red);display:inline-block;animation:wiggle .35s ease-in-out infinite alternate}
+/* Mode expert sur téléphone : écran compact, pour voir le terrain ET les actions sans défiler */
+@media(max-width:899px){
+  body:not(.beginner) #screenGame .def-card{display:none}
+  body:not(.beginner) #screenGame .chips{flex-direction:row;flex-wrap:wrap;gap:1px 14px;font-size:15px;line-height:1.35;margin-top:2px}
+  body:not(.beginner) #screenGame .actions{gap:8px}
+  body:not(.beginner) #screenGame .action{min-height:48px;padding:7px 10px;justify-content:center}
+  body:not(.beginner) #screenGame .action .sub{display:none}
+}
+/* Ma fiche (fenêtre) */
+.pform{display:grid;gap:14px;margin-top:14px}
+.pf label,.pf .lbl{display:block;font-weight:700;font-size:15.5px;margin-bottom:5px}
+.pf label .muted{font-weight:400}
+.stepper{display:grid;grid-template-columns:48px minmax(0,1fr) 30px 48px;align-items:center;gap:8px}
+.stepper .pbtn{display:grid;place-items:center;height:48px;padding:0;border:2.5px solid var(--ink);border-radius:var(--w2);background:var(--white);color:var(--ink);font-family:var(--hand);font-weight:700;font-size:26px;line-height:1;cursor:pointer}
+.stepper .pbtn:active{background:var(--blue-t)}
+.stepper input{height:48px;width:100%;min-width:0;padding:0 8px;border:2.5px solid var(--ink);border-radius:var(--w1);background:var(--white);color:var(--ink);font-family:var(--ui);font-size:20px;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.stepper input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stepper .unit{color:var(--grey);font-size:15px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Compléments */
+.def-opt span.d{display:block}
+.tl > :not(.n){grid-column:2}
+.float-txt{transform-box:fill-box;transform-origin:center}
+.eyebrow .ico{width:14px;height:14px;stroke-width:2.4}
+.prompt .alert .ico{width:14px;height:14px;stroke-width:2.6}
+.feedback{scroll-margin-top:84px;scroll-margin-bottom:96px}
+.radar .area,.radar .pt{transform-origin:120px 104px;animation:grow .9s var(--spring) .15s backwards}
+@keyframes grow{from{transform:scale(.05);opacity:0}}
+@media(min-width:560px){.bento{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* =========================================================================
+   ACCESSIBILITÉ ET REPLIS
+   ========================================================================= */
+@media (prefers-contrast:more){
+  :root{--grey:#2e2e32;--line:#6b6b70}
+  .chalk{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="systemes.css">
+<link rel="stylesheet" href="perso.css">
+<script>try { localStorage.setItem("tm_course_seen", "true"); } catch (e) {}</script>
+<link rel="stylesheet" href="equipe-mode.css">
+</head>
+<body class="beginner">
+<div class="arena" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="brand" data-cmd="home" title="Retour à l’accueil" aria-label="Triple Menace, retour à l’accueil">
+    <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="#1d1d1f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 3C27 2 34 9 33 18C32 27 26 34 17 33C8 32 2 26 3 17C4 9 10 4 18 3"/>
+      <path d="M4 18C12 19 24 17 33 18M18 3C16 12 20 24 17 33M8 7C13 12 13 24 8 29M28 7C23 12 23 24 28 29" stroke-width="1.9"/>
+    </svg>
+    <span class="brand-txt"><span class="brand-name" role="heading" aria-level="1">Triple <span>Menace</span></span><small>Coach décisionnel</small></span>
+  </button>
+  <nav class="tools" aria-label="Outils">
+    <button class="tool" data-cmd="course" title="Mini-cours" aria-label="Mini-cours"><svg class="ico" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.2v4.8c3.2 2.6 8.8 2.6 12 0v-4.8"/><path d="M22 9v6"/></svg><span class="lbl">Cours</span></button>
+    <button class="tool round" data-cmd="glossary" title="Glossaire" aria-label="Glossaire">g</button>
+    <button class="tool round" data-cmd="help" title="Aide situationnelle" aria-label="Aide situationnelle">?</button>
+    <button class="tool" data-cmd="report" title="Bilan de session" aria-label="Bilan de session"><svg class="ico" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-11M3 20h18"/></svg><span class="lbl">Bilan</span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- ===================== ÉCRAN 1 : RÉGLAGES ===================== -->
+  <section id="screenSetup" class="screen active" aria-labelledby="setupTitle">
+    <nav class="sx-modes three" aria-label="Mode"><button data-match="open">Match</button><button data-sys="open">Systèmes</button><button aria-current="page">Attaque</button></nav>
+    <div class="setup-grid">
+      <div>
+        <div class="hero">
+          <span class="eyebrow dot">Entraînement décisionnel</span>
+          <h2 id="setupTitle">Lis la défense.<span class="l2">Choisis juste.</span></h2>
+          <p>Meneuse sur pick &amp; roll, arrière en sortie d’écran, ailière en triple menace, poseuse d’écran ou pivot dos au panier. À chaque étape, choisis une action : le coach note ta <b>décision</b>, puis le hasard — pondéré par tes qualités — décide du <b>résultat</b>.</p>
+        </div>
+        <div class="card player-card" aria-label="Ton personnage">
+          <div class="px-chips" id="persoPick" hidden></div>
+          <div class="pc-grid">
+            <div class="ovr">
+              <span class="k">Général</span>
+              <b id="ovr">78</b>
+              <span class="pos" id="persoNom">Ailière</span><span class="k" id="persoPoste"></span>
+              <span class="pill orange hand" id="playerHand">Main forte : droite</span>
+            </div>
+            <svg class="radar" id="radar" viewBox="0 0 240 210" role="img" aria-label="Radar des qualités de la joueuse"></svg>
+          </div>
+          <div class="pc-extra" id="pcExtra"></div>
+          <div id="persoMoves"></div>
+          <button class="link pc-edit" data-perso="open">Régler mon personnage et ses moves</button>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title"><h3><span class="slash"></span>Ton départ</h3></div>
+          <div class="seg" id="departSeg" style="grid-template-columns:repeat(auto-fit,minmax(104px,1fr))" role="group" aria-label="Où tu reçois le ballon"></div>
+          <p class="small muted" id="departHint" style="margin:6px 0 12px"></p>
+          <div class="seg" id="wingSeg" role="group" aria-label="Choix du côté"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><h3><span class="slash"></span>Ton défenseur</h3><span class="pill">4 profils</span></div>
+          <div class="def-grid" id="defGrid"></div>
+        </div>
+        <div class="card">
+          <div class="switch-row">
+            <div><b>Mode débutant</b><div class="muted small">Une bulle d’explication sous chaque action, et tout ton temps pour décider.</div></div>
+            <label class="switch"><input type="checkbox" class="js-beginner" aria-label="Mode débutant"><span></span></label>
+          </div>
+          <div class="rythme">
+            <p class="small"><b>Compte à rebours</b> · temps pour décider (une seconde de moins dans la raquette)</p>
+            <div class="seg" id="rythmeSeg" role="group" aria-label="Durée du compte à rebours"></div>
+          </div>
+        </div>
+        <div class="dock">
+          <button class="btn primary block" data-cmd="start">Jouer la possession <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ÉCRAN 2 : POSSESSION ===================== -->
+  <section id="screenGame" class="screen" aria-label="Possession en cours">
+    <div class="toprow"><button class="link home-link" data-cmd="home">← Accueil</button><button class="v3-full" data-v3="full">Grand écran</button></div>
+    <div class="game-grid">
+      <div class="col-court">
+        <div class="scorebug">
+          <div class="sb-clock" id="clock" role="timer" aria-label="Chrono des 24 secondes">
+            <span class="sb-lbl">Chrono</span>
+            <b id="clockNum">20</b>
+            <span class="sb-bar"><i id="clockBar"></i></span>
+          </div>
+          <div class="sb-mid">
+            <div class="sb-title"><span id="hudTitle">Aile</span><span class="streak" id="streak" hidden></span><span class="conf" id="conf" hidden></span></div>
+            <div class="sb-sub" id="hudSub"></div>
+            <div class="pips" id="pips"></div>
+          </div>
+          <div class="sb-score"><span class="sb-lbl">Points</span><b id="hudScore">0</b></div>
+        </div>
+
+        <div class="court-card" id="courtCard">
+          <svg id="court" viewBox="0 0 400 300" role="img" aria-label="Tableau : joueuse (O), défenseuses vues du dessus, aide défensive et coéquipières">
+            <g id="courtFull" style="display:none"></g>
+            <g id="courtG">
+            <!-- Lignes tracées à main levée (échelle ≈ 25,6 px par mètre) -->
+            <path class="chalk" d="M8 298 L9 8 L391 9 L392 298"/>
+            <path class="chalk" d="M138 9 L137 156 L263 157 L262 9"/>
+            <path class="chalk" d="M154 157 C156 214 244 216 246 157"/>
+            <path class="chalk dashed" d="M154 157 C158 108 242 106 246 157"/>
+            <path class="chalk" d="M31 9 L31 85 C70 236 330 238 369 86 L369 9"/>
+            <path class="board" d="M177 36 L223 36"/>
+            <circle id="rim" class="rim" cx="200" cy="46" r="7"/>
+            <text class="court-label" x="200" y="26">ligne de fond</text>
+            <text class="court-label" x="200" y="186">raquette</text>
+            <text class="court-label" x="62" y="276">aile gauche</text>
+            <text class="court-label" x="338" y="276">aile droite</text>
+            <!-- Coéquipières : des O bleus -->
+            <g class="token mate" id="mateMen"><circle class="disc" r="12"/><text class="tnum">1</text><text class="name" y="28">meneuse</text><text class="free" y="-19">libre !</text></g>
+            <g class="token mate" id="mateWing"><circle class="disc" r="12"/><text class="tnum">2</text><text class="name" y="28"></text><text class="free" y="-19">libre !</text></g>
+            <g class="token mate" id="mateInt"><circle class="disc" r="12"/><text class="tnum">4</text><text class="name" y="28"></text><text class="free" y="-19">libre !</text></g>
+            <!-- Match : la 5e attaquante et les autres défenseuses -->
+            <g class="token mate extra" id="tok_x1" style="display:none"><circle class="disc" r="12"/><text class="tnum">5</text><text class="name" y="28"></text><text class="free" y="-19">libre !</text></g>
+            <g class="token def extra" id="tok_y1" style="display:none"><g class="body"></g><text class="tag" y="-17"></text></g>
+            <g class="token def extra" id="tok_y2" style="display:none"><g class="body"></g><text class="tag" y="-17"></text></g>
+            <g class="token def extra" id="tok_y3" style="display:none"><g class="body"></g><text class="tag" y="-17"></text></g>
+            <!-- Repères de lecture -->
+            <g id="fxRead"></g>
+            <path id="driveArrow" class="drive-arrow" d="M0 0"/>
+            <path id="screenBar" d="M0 0" style="fill:none;stroke:var(--blue);stroke-width:3.8;stroke-linecap:round;opacity:0"/>
+            <line id="door" class="door" x1="0" y1="0" x2="0" y2="0"/>
+            <text id="lblMid" class="dir-label" x="0" y="0">milieu</text>
+            <text id="lblBase" class="dir-label" x="0" y="0">fond</text>
+            <!-- Défense : vue du dessus -->
+            <g class="token def help-def" id="tokHelp"><circle class="radarRing" r="11"/><g class="body"><circle class="hit" r="12"/></g><text class="tag" y="-17"></text></g>
+            <g class="token def" id="tokDef"><g class="body"><circle class="hit" r="14"/></g><text class="tag" y="-24"></text></g>
+            <g id="fx"></g>
+            <!-- Joueuse et ballon -->
+            <g class="token me" id="tokMe"><circle class="halo" r="14"/><circle class="disc" r="14"/><text class="tnum">J</text></g>
+            <g class="token" id="ballTok"><circle id="ball" r="4.5"/></g>
+            <g id="fxTop"></g>
+            <!-- Texte flottant (+3, CONTRÉ…) -->
+            <text id="floatTxt" class="float-txt" x="200" y="100"></text>
+            </g>
+          </svg>
+        </div>
+        <div class="filmbar" id="filmBar" hidden></div>
+        <div class="def-card" id="defCard"></div>
+      </div>
+
+      <div class="col-panel">
+        <section class="zone z-lire" aria-label="Ce que tu vois"><div class="z-head"><h4>Ce que tu vois</h4><button class="link js-det" data-cmd="details"></button></div><div class="chips" id="chips"></div></section>
+        <section class="zone z-agir" aria-label="Ton choix"><div class="prompt" id="prompt"></div>
+        <div class="dtimer" id="dtimer" role="timer" aria-label="Temps pour décider" hidden>
+          <div class="dt-row"><span id="dtLabel">Que fais-tu ?</span><b><span id="dtNum">5</span> s</b></div>
+          <div class="dt-bar"><i id="dtBar"></i></div>
+        </div>
+        <div class="actions" id="actions"></div></section>
+        <div class="feedback" id="feedback" hidden aria-live="polite"></div>
+        <div class="dock" id="continueRow" hidden><button class="btn primary block" id="btnContinue" data-cmd="continue">Décision suivante</button></div>
+        <div class="mini-row">
+          <label class="mini-switch"><span class="switch"><input type="checkbox" class="js-beginner" aria-label="Mode débutant"><span></span></span>Mode débutant</label>
+          <button class="link" data-cmd="settings">Réglages</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ÉCRAN 3 : DÉBRIEF ===================== -->
+  <section id="screenDebrief" class="screen" aria-label="Débriefing de la possession">
+    <button class="link home-link" data-cmd="home">← Accueil</button>
+    <div id="debrief"></div>
+    <div class="dock">
+      <div class="btn-row">
+        <button class="btn primary" data-cmd="next">Suivante <svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="btn" data-cmd="report">Bilan</button>
+      </div>
+    </div>
+    <div class="mini-row"><span class="muted small">Change de départ ou de défenseur à tout moment.</span><button class="link" data-cmd="settings">Réglages</button></div>
+  </section>
+
+  <!-- ===================== ÉCRAN 7 : MATCH (match.js) ===================== -->
+  <section id="screenMatch" class="screen" aria-labelledby="matchTitle"><div id="matchRoot"></div></section>
+
+  <!-- ===================== ÉCRAN 6 : DÉFENSE (defense.js) ===================== -->
+  <section id="screenDefense" class="screen" aria-labelledby="defTitle"><div id="defRoot"></div></section>
+
+  <!-- ===================== ÉCRAN 5 : PERSONNAGE (perso.js) ===================== -->
+  <section id="screenPerso" class="screen" aria-labelledby="persoTitle"><div id="persoRoot"></div></section>
+
+  <!-- ===================== ÉCRAN 4 : SYSTÈMES (systemes.js) ===================== -->
+  <section id="screenSystems" class="screen" aria-labelledby="sysTitle"><div id="sysRoot"></div></section>
+</main>
+
+<!-- ===================== FENÊTRE MODALE ===================== -->
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header><h2 id="modalTitle"></h2><button class="tool round" data-cmd="close" aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+    <div class="body" id="modalBody"></div>
+    <footer id="modalFoot"></footer>
+  </div>
+</div>
+<script src="moteur.js"></script>
+<script src="suites.js"></script>
+<script src="appuis.js"></script>
+<script src="equipe.js"></script>
+<script>
+'use strict';
+/* =========================================================================
+   TRIPLE MENACE — interface du jeu de décisions
+   moteur.js            personnage, moves, défense, coach (sans affichage)
+   perso.js / .css      écran « Mon personnage »
+   systemes.js / .css   atelier de systèmes
+   defense.js           mode défense
+   glossaire.js         mots, catégories et recherche
+   match.js             match complet (systèmes + attaque + défense)
+   systemes-defaut.js   systèmes fournis · mes-systemes.js : ta sauvegarde
+   lancer.py            (facultatif) enregistrement automatique dans le dossier
+   Garde tous ces fichiers dans le même dossier.
+
+   Plan de ce script : 8. Statistiques et conseils · 9. Contenus pédagogiques
+                       10. Interface
+   ========================================================================= */
+
+/* -------------------------------------------------------------------------
+   8. STATISTIQUES DE SESSION ET CONSEILS PERSONNALISÉS
+   ------------------------------------------------------------------------- */
+function newSession() {
+  return { possessions: 0, points: 0, shotsAtt: 0, shotsMade: 0, threesAtt: 0, threesMade: 0, assists: 0,
+    turnovers: 0, violations: 0, decisions: { bon: 0, moyen: 0, mauvais: 0 }, goodButMissed: 0, badButLucky: 0,
+    tags: {}, helpUsed: 0, outcomes: { panier: 0, rate: 0, contre: 0, perte: 0, violation: 0 },
+    hesitations: 0, confiance: 0, moves: {} };
+}
+function recordPossession(S, s) {
+  if (s.recorded) return;
+  s.recorded = true;
+  S.possessions++;
+  S.points += s.points;
+  S.outcomes[s.outcome] = (S.outcomes[s.outcome] || 0) + 1;
+  if (s.outcome === 'perte') S.turnovers++;
+  if (s.outcome === 'violation') S.violations++;
+  S.helpUsed += s.helpViews;
+  s.history.forEach(h => {
+    const q = h.evaluation.quality;
+    S.decisions[q]++;
+    if (h.evaluation.tag) S.tags[h.evaluation.tag] = (S.tags[h.evaluation.tag] || 0) + 1;
+    if (h.action === HESITATION) S.hesitations = (S.hesitations || 0) + 1;
+    const ok = isPositiveResult(h);
+    if (MOVES[h.action]) {
+      const m = S.moves[h.action] || (S.moves[h.action] = { n: 0, bon: 0, ok: 0 });
+      m.n++; if (q === 'bon') m.bon++; if (ok || (h.exec.assist === false && h.action === 'passe' && h.exec.success)) m.ok++;
+    }
+    if (q === 'bon' && !ok) S.goodButMissed++;
+    if (q === 'mauvais' && ok) S.badButLucky++;
+    const shot = h.exec.shot;
+    if (shot && shot.by === 'joueuse') {
+      // La confiance suit ses tirs : +1 si ça rentre, −1 sinon (bornée de −2 à +2)
+      S.confiance = Math.max(-2, Math.min(2, (S.confiance || 0) + (shot.made ? 1 : -1)));
+      S.shotsAtt++; if (shot.made) S.shotsMade++;
+      if (shot.pts === 3) { S.threesAtt++; if (shot.made) S.threesMade++; }
+    } else if (shot && shot.made) S.assists++;
+  });
+}
+
+const ADVICE = {
+  pied:           { titre: 'Tu n’attaques pas le bon pied', conseil: 'Regarde ses pieds avant de partir. S’il a un pied avancé, attaque de ce côté : il doit pivoter pour te suivre. Son pied droit est devant ta gauche.' },
+  passe_coupee:   { titre: 'Tu passes dans une ligne coupée', conseil: 'Avant de passer, regarde la défenseuse de ta coéquipière : si sa main est entre vous deux, cherche une autre passe.' },
+  tir_conteste:   { titre: 'Tu tires sous pression', conseil: 'Avant de tirer, regarde la distance : s’il est collé ou s’il vient de mordre, il est trop près. Crée d’abord le décalage (feinte, drive). Le tir, c’est quand il recule.' },
+  drive_mur:      { titre: 'Tu fonces dans le mur', conseil: 'Un défenseur en retrait ou très rapide t’attend : ne pars pas tout droit. Fais-le bouger d’abord (In & Out, feinte), ou prends le tir qu’il t’offre.' },
+  cote_ferme:     { titre: 'Tu attaques la porte fermée', conseil: 'Regarde ses pieds et son épaule : s’il est décalé d’un côté, il ferme la porte. Change de main et attaque l’autre côté, même main faible.' },
+  surdribble:     { titre: 'Un dribble de trop', conseil: 'Quand ton défenseur est battu (déséquilibré ou sur la feinte), le dribble suivant va vers le cercle. Chaque dribble en plus lui laisse le temps de revenir.' },
+  feinte_inutile: { titre: 'Des feintes sans effet', conseil: 'La feinte sert à faire mordre. S’il a déjà mordu, s’il est loin ou déséquilibré, elle ne sert plus : exploite l’avantage tout de suite.' },
+  ignore_aide:    { titre: 'Tu ne vois pas l’aide', conseil: 'Dans la raquette, lève les yeux : si une 2e défenseuse arrive, quelqu’un est seul. La passe devient la meilleure arme.' },
+  passe_precoce:  { titre: 'Tu lâches trop tôt', conseil: 'Tu passes alors que tu as l’avantage. Ose défier ton défenseur : c’est quand la défense t’arrête (l’aide) qu’on passe.' },
+  dribble_tue:    { titre: 'Tu tues ton dribble', conseil: 'Ne ramasse pas ton ballon loin du panier : tant que ton dribble est disponible, tu gardes les trois menaces.' },
+  chrono:         { titre: 'Le chrono te surprend', conseil: 'Garde un œil sur le chrono : sous 8 secondes, chaque action doit mener à un tir ou une passe.' },
+  tir_precipite:  { titre: 'Tu t’arrêtes trop tôt', conseil: 'Tu as créé l’avantage : va au bout. Un lay-up est plus sûr qu’un tir en suspension.' },
+  tir_faible:     { titre: 'Tu prends le tir qu’on te laisse', conseil: 'Un défenseur qui recule devant une joueuse peu adroite à 3 points le fait exprès. Si ton 3 points ouvert est faible, ressors le ballon ou attaque autrement : ne lui fais pas ce cadeau.' },
+  lecture_pose:   { titre: 'Tu lis mal la suite de ton écran', conseil: 'Regarde TA défenseuse : elle recule, écarte-toi ou repose ; elle sort, roule ; elles sont deux sur la meneuse, relais ; elles changent, scelle ; elle sort trop tôt, slip.' },
+  lecture_sortie: { titre: 'Tu choisis la mauvaise sortie', conseil: 'Regarde ton défenseur AVANT de courir : bloqué, sors droit ; dans ton dos, enroule ; sous l’écran, écarte-toi ; devant toi, coupe au cercle.' },
+  closeout:       { titre: 'Tu lis mal son retour', conseil: 'À la réception : il est loin, tire ; il arrive en courant, attaque-le tout de suite ; il revient à petits pas, fais tourner ou joue ton duel.' },
+  lecture_ecran:  { titre: 'Tu lis mal l’écran', conseil: 'Regarde d’abord la grande : elle sort ou elles sont deux, passe à ta rouleuse ; elle recule, attaque ; elles changent, attaque la grande ou lobe. Puis ton défenseur : dessous, tire.' },
+  mauvaise_epaule: { titre: 'Tu tournes du mauvais côté', conseil: 'Au poste bas, sens où il appuie : s’il ferme le milieu, joue la ligne de fond ; s’il ferme la ligne de fond, joue le milieu. L’épaule ouverte d’abord.' },
+  prise_a_deux:   { titre: 'Tu joues contre deux', conseil: 'Dès que la 2e défenseuse bouge, lève les yeux dehors : une tireuse est seule. La passe doit partir avant qu’elle arrive.' },
+  move_fragile:   { titre: 'Tu forces un move en apprentissage', conseil: 'L’idée est bonne, mais ce move ne passe pas encore assez souvent. Travaille-le à l’entraînement, et en jeu garde tes moves maîtrisés pour les situations serrées.' },
+  rebond:         { titre: 'Tu lis mal le rebond', conseil: 'Regarde ton défenseur, pas seulement le ballon : il t’oublie, fonce ; il te bloque, contourne ; à égalité, claque. Loin du cercle et bloquée, replie-toi.' },
+  hesitation:     { titre: 'Tu hésites', conseil: 'Le compte à rebours t’a rattrapée. Prépare ta lecture AVANT de recevoir (distance, porte, aide) : à la réception, il ne reste qu’à exécuter. Si c’est trop rapide, choisis le rythme « Doux ».' }
+};
+
+function sessionAdvice(S) {
+  const out = [];
+  const total = S.decisions.bon + S.decisions.moyen + S.decisions.mauvais;
+  Object.entries(S.tags).sort((x, y) => y[1] - x[1]).filter(([, n]) => n >= 2).slice(0, 2)
+    .forEach(([tag, n]) => { if (ADVICE[tag]) out.push({ titre: `${ADVICE[tag].titre} (${n}×)`, texte: ADVICE[tag].conseil }); });
+  if (total >= 5) {
+    const good = S.decisions.bon / total;
+    const fg = S.shotsAtt ? S.shotsMade / S.shotsAtt : null;
+    if (good >= 0.7 && fg !== null && fg < 0.4) out.push({ titre: 'Tes lectures sont bonnes', texte: 'Tes décisions sont justes, ce sont les finitions qui ne suivent pas encore : le travail se fait maintenant à l’entraînement (tir, lay-up main faible).' });
+    if (good < 0.4) out.push({ titre: 'Ralentis ta lecture', texte: 'Avant chaque choix, fais ton check en 3 temps : 1) distance du défenseur, 2) une porte fermée ?, 3) une aide arrive ? Le bouton « ? » t’aide à le faire.' });
+    if (S.goodButMissed >= 2) out.push({ titre: 'Ne change pas une bonne décision', texte: `${S.goodButMissed} fois, tu as fait le bon choix sans que ça marche. C’est normal : garde ces choix, ne juge pas une décision sur une seule action.` });
+    if (S.badButLucky >= 2) out.push({ titre: 'La chance ne dure pas', texte: `${S.badButLucky} mauvais choix ont réussi par chance. Contre une meilleure défense, ils seront punis : fie-toi à la lecture, pas au résultat.` });
+  }
+  if (!out.length) out.push(total
+    ? { titre: 'Continue comme ça', texte: 'Pas d’erreur répétée pour l’instant. Varie les défenseurs pour te tester sur les 4 profils.' }
+    : { titre: 'À toi de jouer', texte: 'Joue quelques possessions : je te donnerai un conseil selon tes erreurs répétées.' });
+  return out.slice(0, 3);
+}
+
+/* -------------------------------------------------------------------------
+   9. CONTENUS PÉDAGOGIQUES : phrases du coach, mini-cours, glossaire
+   ------------------------------------------------------------------------- */
+const COACH_LINES = {
+  bon: {
+    ok: ['Lecture parfaite, exécution propre. C’est exactement ça !', 'Bonne lecture, bonne exécution : la possession idéale.', 'Tu as vu le bon signal et tu l’as exploité. Bravo !'],
+    ko: ['Excellente lecture ! La défense était battue, dommage pour la finition. Rejoue ce choix sans hésiter.', 'Bonne décision : le résultat ne la rend pas mauvaise. Avec la répétition, ça rentrera.', 'C’était le bon choix. Le hasard a dit non cette fois — pas ta lecture.']
+  },
+  moyen: {
+    ok: ['Ça a marché, et ce n’était pas absurde… mais il y avait mieux à lire.', 'Résultat positif, décision moyenne : regarde l’option du coach pour la prochaine fois.'],
+    ko: ['Choix jouable, mais pas le meilleur, et ça n’a pas souri. Regarde le signal que tu as manqué.', 'Décision moyenne, résultat négatif : la meilleure option t’aurait donné plus de chances.']
+  },
+  mauvais: {
+    ok: ['Ça a marché… mais c’était de la chance, pas de la lecture. Ne prends pas l’habitude !', 'Le résultat te sourit, la décision non : contre une meilleure défense, ce choix sera puni.'],
+    ko: ['Mauvaise lecture, et la défense t’a punie. Retiens le signal pour la prochaine fois.', 'La défense t’attendait sur ce choix. Regarde ce que le coach aurait fait.']
+  },
+  hesitation: ['Une lecture juste mais tardive ne sert à rien : décide, même imparfaitement.', 'Regarde le défenseur pendant que le ballon arrive : à la réception, tu dois déjà savoir.', 'Pas de panique : distance, porte, aide… puis on y va.']
+};
+
+const rule = (si, alors) => `<div class="rule"><span>${si}</span><span class="then">${alors}</span></div>`;
+const COURSE = [
+  { titre: 'La triple menace', html: `<p>Quand tu reçois le ballon, tu peux faire <b>trois choses</b> : <b>tirer</b>, <b>passer</b> ou <b>dribbler</b>. Tant que tu n’as pas dribblé, ton défenseur doit tout surveiller : c’est ta force.</p>${rule('Genoux fléchis, ballon sur la hanche côté main forte, yeux vers le cercle', 'Prête')}<p class="muted" style="margin-top:10px">Si tu arrêtes ton dribble, il ne te reste que le tir ou la passe. Ne le gâche pas loin du panier.</p>` },
+  { titre: 'Lis ton défenseur', html: `<p>Regarde sa <b>distance</b> et ses <b>appuis</b> avant de choisir :</p>${rule('Il recule, il te laisse 2 mètres', 'Tire')}${rule('Il est collé, pieds proches des tiens', 'Drive')}${rule('Il lève les bras / saute sur ta feinte', 'Drive tout de suite')}${rule('Il a perdu l’équilibre', 'Attaque l’espace')}` },
+  { titre: 'Les quatre autres', html: `<p>Avant d’attaquer, regarde <b>derrière ton défenseur</b>. Plus une défenseuse est en aide et proche de ton chemin, plus elle a de chances de venir.</p>${rule('Elle a reculé et regarde le ballon', 'Elle viendra aider')}${rule('Elle vient aider', 'Sa joueuse est libre')}${rule('Elle est contre sa joueuse', 'Elle n’aide presque pas')}${rule('Sa main est dans la ligne de passe', 'Pas d’aide, mais pas de passe')}${rule('Personne en aide de ce côté', 'Attaque, c’est ouvert jusqu’au cercle')}<p class="muted" style="margin-top:10px">Tes coéquipières bougent aussi : si tu entres dans la raquette, elles s’écartent pour te donner une passe.</p>` },
+  { titre: 'Ses pieds, sa main', html: `<p>Sur le terrain, une défenseuse est dessinée <b>vue du dessus</b> : la tête, les épaules, les deux pieds. Elle est tournée vers ce qu’elle regarde.</p>${rule('Pieds au même niveau', 'Fais-le bouger d’abord')}${rule('Son pied droit est avancé', 'Attaque ta gauche')}${rule('Son pied gauche est avancé', 'Attaque ta droite')}${rule('Le côté avancé est à l’opposé de ton ballon', 'Change de main')}${rule('Sa main est dans la ligne de passe', 'Autre passe')}${rule('Elle ne te regarde pas', 'Coupe dans son dos')}<p class="muted" style="margin-top:10px">Pourquoi ce pied ? Pour te suivre de ce côté, il doit d’abord ouvrir les hanches : il a un temps de retard.</p>` },
+  { titre: 'Les portes', html: `<p>Un défenseur peut se décaler pour <b>fermer une porte</b> : il bloque un côté pour t’envoyer vers ta main faible. Sur le terrain, un trait rouge montre la porte fermée.</p>${rule('Il ferme le côté de ton ballon', 'Crossover')}${rule('De face, collé et très réactif', 'In & Out')}${rule('Il mord fort aux feintes', 'Feinte puis drive')}` },
+  { titre: 'Choisir son dribble', html: `<p>Chaque dribble répond à une <b>situation</b>. Tu ne peux utiliser que ceux de ton personnage.</p>${rule('Il ferme ton côté, un peu d’espace', 'Crossover')}${rule('Il est collé, mains tendues', 'Entre les jambes ou dans le dos')}${rule('Il est collé ET ferme ton côté', 'Roulette (spin)')}${rule('Il est en retrait', 'Hésitation, ou tir')}${rule('Il est collé, ton dribble est disponible', 'Pas de provocation')}<p class="muted" style="margin-top:10px">Le coach juge avec <b>ton</b> personnage : un même choix peut être bon pour une joueuse et moyen pour une autre.</p>` },
+  { titre: 'Poser un écran', html: `<p>Ton travail ne s’arrête pas à l’écran : regarde <b>ta défenseuse</b>.</p>${rule('Elle recule vers le cercle', 'Écarte-toi, ou repose l’écran')}${rule('Elle sort sur la meneuse', 'Roule au cercle')}${rule('Elles sont deux sur la meneuse', 'Relais au lancer franc')}${rule('Elles changent', 'Scelle la petite au poste bas')}${rule('Elle sort avant ton écran', 'Slip')}` },
+  { titre: 'Sortir d’un écran sans ballon', html: `<p>Regarde ton défenseur <b>avant</b> de courir.</p>${rule('Il est bloqué dans l’écran', 'Sors droit (pop)')}${rule('Il te suit dans le dos', 'Enroule (curl)')}${rule('Il passe sous l’écran', 'Écarte-toi (fade)')}${rule('Il t’interdit la sortie', 'Backdoor')}${rule('Ils changent', 'Écarte-toi ou sors vite')}<p style="margin-top:12px">Puis, à la réception, lis son <b>retour</b> :</p>${rule('Il est loin', 'Tire')}${rule('Il arrive en courant', 'Attaque-le tout de suite')}${rule('Il revient à petits pas', 'Feinte, triple menace, ou fais tourner')}` },
+  { titre: 'Le pick & roll', html: `<p>Avant l’écran, regarde <b>ton défenseur</b>. Après l’écran, regarde <b>la grande</b>.</p>${rule('Il triche déjà vers l’écran', 'Refuse l’écran')}${rule('Il passe dessous', 'Tire à 3 points')}${rule('Il passe dessus, la grande recule', 'Attaque le cercle')}${rule('La grande sort sur toi', 'Passe à la rouleuse (ou split)')}${rule('Elles sont deux sur toi', 'Passe à la rouleuse, sinon dehors')}${rule('Elles changent', 'Attaque la grande, ou lobe ta pivot')}` },
+  { titre: 'Le poste bas', html: `<p>Dos au panier, trois questions : <b>quelle épaule est ouverte</b>, <b>suis-je plus forte</b>, <b>vient-on à deux</b> ?</p>${rule('Il ferme le milieu', 'Drop step ligne de fond')}${rule('Il ferme la ligne de fond', 'Drop step milieu, ou bras roulé près du cercle')}${rule('De face, et il mord aux feintes', 'Feinte ou up & under')}${rule('De face, et tu es plus forte', 'Recule en dribble, puis bras roulé')}${rule('Pas de contact dans ton dos', 'Prends du terrain ou retourne-toi')}${rule('Une 2e défenseuse arrive', 'Passe dehors')}` },
+  { titre: 'Choisir sa finition', html: `<p>Au cercle, regarde qui se trouve devant toi :</p>${rule('Personne', 'Lay-up')}${rule('Une aide arrive de face', 'Eurostep, floater ou passe')}${rule('Drive ligne de fond', 'Lay-up renversé')}${rule('Un grand replacé devant toi', 'Feinte ou floater')}` },
+  { titre: 'Dans la raquette : lève les yeux', html: `<p>Après ton premier drive, une 2e défenseuse (<b>A</b>) peut quitter sa joueuse pour t’arrêter : c’est la <b>rotation</b>, l’aide défensive.</p>${rule('Personne n’aide', 'Finis au cercle')}${rule('L’aide arrive', 'Passe à la n°4')}${rule('Un grand replacé devant toi', 'Feinte, puis finis')}` },
+  { titre: 'Taille et adresse', html: `<p>Le même défenseur ne te gêne pas de la même façon selon <b>ton gabarit</b> : le jeu compare ta taille et ton envergure aux siennes. Et un tir « ouvert » n’est bon que si <b>tu le réussis</b> assez souvent.</p>${rule('Il te dépasse de plus de 6 cm et il est collé', 'Pas de tir : fais-le sauter')}${rule('Tu le dépasses de plus de 6 cm', 'Tu peux tirer par-dessus')}${rule('Il recule alors que ton 3 points est faible', 'Ressors le ballon')}<p class="muted" style="margin-top:10px">Ta confiance compte aussi : chaque tir réussi la fait monter (+4 % sur les tirs suivants), chaque échec la fait baisser.</p>` },
+  { titre: 'Le chrono', html: `<p>Tu reçois le ballon avec <b>20 secondes</b> au chrono (4 s ont servi à monter la balle). Chaque décision prend <b>4 secondes</b> : tu as donc <b>5 décisions</b> au maximum.</p>${rule('Sous 8 secondes', 'Finis l’action')}<p style="margin-top:10px">Sans le <b>mode débutant</b>, un compte à rebours te met la pression (8, 5 ou 3 s selon le rythme, une seconde de moins dans la raquette). À zéro : <b>hésitation</b>. La défense se replace et la décision compte comme mauvaise.</p>${rule('Le compte à rebours tombe à zéro', 'L’avantage disparaît')}` },
+  { titre: 'Décision ≠ résultat', html: `<p>Le coach te note sur <b>deux plans séparés</b> :</p>${rule('<b>A · La décision</b> : as-tu lu la bonne chose ?', 'Bon / Moyen / Mauvais')}${rule('<b>B · Le résultat</b> : tes qualités + un peu de hasard', 'Réussi / Raté')}<p style="margin-top:10px">Un bon choix peut rater, un mauvais peut réussir par chance. Ce qui te fait progresser : <b>répéter les bonnes décisions</b>.</p>` },
+  { titre: 'Petit test', html: '<p>Trois situations. Que fais-tu ?</p>', quiz: [
+    { q: 'Ton défenseur recule de deux mètres pour protéger le cercle.', opts: ['Feinte de tir', 'Tir', 'Drive direct'], a: 1, why: 'Il t’offre l’espace : le tir ouvert est la bonne lecture.' },
+    { q: 'Il saute sur ta feinte de tir, bras en l’air.', opts: ['Tu tires quand même', 'Tu refais une feinte', 'Drive direct, à côté de lui'], a: 2, why: 'En l’air, ses pieds ne peuvent plus bouger : passe à côté de lui !' },
+    { q: 'Dans la raquette, une 2e défenseuse arrive devant toi.', opts: ['Passe à la coéquipière qu’elle a laissée', 'Tu forces le lay-up', 'Crossover'], a: 0, why: 'L’aide a quitté quelqu’un : cette coéquipière est seule.' }
+  ] }
+];
+
+const GLOSSARY = [
+  ['Triple menace', 'Position quand tu tiens le ballon sans avoir dribblé : tu menaces de tirer, de passer ou de dribbler. Le défenseur ne sait pas quoi couvrir.'],
+  ['Mordre', 'Réagir à une feinte : le défenseur se relève, saute ou lève les bras. Un défenseur qui mord est battu pendant une seconde.'],
+  ['Fermer la porte', 'Se décaler pour bloquer un côté (souvent ta main forte) et t’envoyer là où il veut.'],
+  ['Rotation / aide défensive', 'Une 2e défenseuse quitte sa joueuse pour stopper ton drive. Conséquence : une de tes coéquipières est seule.'],
+  ['Côté fort / côté faible', 'Le côté fort est celui où se trouve le ballon ; le côté faible est le côté opposé, d’où arrive souvent l’aide.'],
+  ['Main forte / main faible', 'Ta meilleure main pour dribbler et l’autre. On attaque plus facilement main forte, mais une bonne lecture vaut parfois la main faible.'],
+  ['Aile', 'Zone sur le côté du terrain, à 45° du panier, derrière la ligne à 3 points.'],
+  ['Raquette', 'Le rectangle peint sous le panier. Y entrer en drive attire les défenseurs.'],
+  ['Ligne de fond', 'La ligne derrière le panier. Driver « ligne de fond », c’est attaquer le long de cette ligne.'],
+  ['Envergure', 'Distance du bout d’une main à l’autre, bras écartés. Avec la taille, elle dit jusqu’où un défenseur peut gêner ton tir.'],
+  ['Tir ouvert', 'Tir pris sans défenseur sur toi. Il n’est bon que si tu le réussis assez souvent : un défenseur peut te le laisser exprès.'],
+  ['Confiance', 'Après des tirs réussis, on tire mieux ; après des échecs, moins bien. C’est le résultat (B), pas la décision (A).'],
+  ['Hésitation', 'Ne pas décider à temps. En match, la défense en profite toujours pour se replacer.'],
+  ['Drive', 'Attaque du panier en dribble, en passant à côté de son défenseur.'],
+  ['Crossover', 'Changement de main devant soi pour changer de direction.'],
+  ['Pick & pop', 'Poser l’écran puis s’écarter pour tirer, au lieu de rouler.'],
+  ['Relais (short roll)', 'S’arrêter au lancer franc après l’écran pour recevoir et jouer à 4 contre 3.'],
+  ['Slip', 'Filer au cercle avant d’avoir fini l’écran.'],
+  ['Sceller', 'Prendre sa défenseuse dans son dos près du cercle pour demander le ballon.'],
+  ['Pop, curl, fade', 'Trois façons de sortir d’un écran : tout droit, en enroulant vers le cercle, en s’écartant vers le coin.'],
+  ['Backdoor', 'Couper vers le cercle dans le dos d’un défenseur qui t’interdit le ballon.'],
+  ['Tir en réception', 'Tirer dès qu’on reçoit, sans dribbler.'],
+  ['Pas de côté', 'Un dribble latéral pour laisser passer un défenseur lancé, puis tirer.'],
+  ['Couverture', 'La façon dont la défense joue un écran : reculer, sortir, prendre à deux ou changer.'],
+  ['Passer dessus / dessous', 'Le chemin du défenseur sur l’écran : dessus, il te suit de près ; dessous, il te laisse le tir.'],
+  ['Refuser l’écran', 'Partir du côté opposé quand le défenseur triche vers l’écran.'],
+  ['Rouleuse', 'La joueuse qui pose l’écran puis court vers le cercle.'],
+  ['Split', 'Passer en dribble entre les deux défenseuses sorties sur toi.'],
+  ['Passe lobée (lob)', 'Passe haute vers une joueuse près du cercle.'],
+  ['Closeout (défense)', 'Courir sur une joueuse qui reçoit, puis freiner à petits pas, main haute.'],
+  ['Glisser', 'Se déplacer en pas chassés pour rester entre l’attaquante et le cercle.'],
+  ['Écran retard', 'Bloquer sa joueuse avec le corps avant d’aller chercher le rebond.'],
+  ['Stop', 'Une possession défendue sans encaisser de point.'],
+  ['Poste bas', 'La zone à côté de la raquette, près du cercle. On y joue dos au panier.'],
+  ['Drop step', 'Grand pas arrière qui enferme le défenseur dans ton dos, du côté de l’épaule ouverte.'],
+  ['Bras roulé (hook)', 'Tir d’une main en arc, le corps entre le défenseur et le ballon.'],
+  ['Up & under', 'Montrer le tir, puis passer sous le bras du défenseur qui a sauté.'],
+  ['Fadeaway', 'Tirer en s’éloignant du défenseur.'],
+  ['Prise à deux', 'Deux défenseuses sur la même joueuse. Une de tes coéquipières est donc seule.'],
+  ['Entre les jambes', 'Changement de main sous la jambe : le corps protège le ballon.'],
+  ['Dans le dos', 'Changement de main derrière soi, quand le défenseur est collé.'],
+  ['Roulette (spin)', 'Tourner dos au défenseur en s’appuyant sur lui pour repartir de l’autre côté.'],
+  ['Hésitation (dribble)', 'Changer de rythme pour que le défenseur se relève, puis accélérer.'],
+  ['Pas de provocation', 'Petit pas sec vers le panier, sans dribbler, pour faire reculer le défenseur.'],
+  ['Step-back', 'Reculer d’un pas en dribble pour créer l’espace de son tir.'],
+  ['Eurostep', 'Finition en deux pas qui changent de direction pour éviter l’aide.'],
+  ['Floater', 'Tir en cloche lâché tôt, par-dessus un grand.'],
+  ['Lay-up renversé', 'Finir de l’autre côté du cercle, protégée par l’anneau.'],
+  ['Points attendus', 'Ce qu’un choix rapporte en moyenne avec ton personnage, si tu joues bien la suite. Le coach compare les choix avec ce chiffre.'],
+  ['In & Out', 'Fausse feinte de changement de main : on fait croire au crossover puis on continue du même côté.'],
+  ['Feinte de tir', 'Faire semblant de tirer (ballon vers le front, sans sauter) pour faire lever le défenseur.'],
+  ['Tir en suspension / pull-up', 'Tir pris en sautant. Le pull-up est un tir en suspension pris juste après un dribble.'],
+  ['Lay-up', 'Tir en course tout près du cercle, souvent contre la planche.'],
+  ['Système', 'Action d’équipe apprise à l’avance : chaque poste sait où aller et quand.'],
+  ['Temps (d’un système)', 'Tout ce qui se passe au même moment. Un système est une suite de temps.'],
+  ['Écran', 'Se placer, immobile, sur le chemin du défenseur d’une coéquipière pour la libérer.'],
+  ['Pick & roll', 'Écran pour la porteuse de balle, puis celle qui a posé l’écran roule vers le cercle.'],
+  ['Main à main', 'Donner le ballon de la main à la main à une coéquipière qui passe tout près.'],
+  ['Closeout', 'Le défenseur arrive en courant sur toi quand tu reçois : il est souvent déséquilibré.'],
+  ['Contre', 'Le défenseur touche le ballon pendant ton tir.'],
+  ['Interception', 'Le défenseur vole le ballon pendant un dribble ou une passe.'],
+  ['Pied de pivot', 'Le pied qui doit rester au sol quand tu tiens le ballon sans dribbler.'],
+  ['Marcher', 'Faute : bouger son pied de pivot, ou faire trop de pas sans dribbler.'],
+  ['Reprise de dribble', 'Faute : redribbler après avoir arrêté son dribble (deux mains sur le ballon).'],
+  ['Passage en force', 'Faute offensive : foncer dans une défenseuse déjà placée.'],
+  ['Violation des 24 secondes', 'L’équipe doit tirer en moins de 24 secondes, sinon le ballon change de camp.']
+];
+
+/* -------------------------------------------------------------------------
+   10. INTERFACE
+   ------------------------------------------------------------------------- */
+const IS_BROWSER = typeof window !== 'undefined' && typeof document !== 'undefined';
+
+/** Stockage local tolérant (navigation privée, stockage bloqué…). */
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* on continue sans stockage */ } }
+};
+
+const ui = { settings: { depart: 'auto', wing: 'hasard', profile: 'hasard', rythme: 'normal' }, beginner: true, possession: null, session: null,
+  busy: false, timers: [], course: { i: 0, answers: {}, rendered: -1 }, modalOnClose: null };
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+function later(ms, fn) { ui.timers.push(setTimeout(fn, ms)); }
+function clearTimers() { ui.timers.forEach(clearTimeout); ui.timers = []; if (window.Film) window.Film.stop(); }
+/** Retour haptique (Android ; ignoré sans bruit sur iPhone, où Safari ne le permet pas). */
+function haptic(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* rien */ } }
+function restartAnim(el, cls) { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); }
+
+/* ---------- Icônes (traits SVG 24×24, une seule famille visuelle) ---------- */
+const ICON_PATHS = {
+  feinte: '<circle cx="12" cy="16" r="5"/><path d="M12 9.5V3.5" stroke-dasharray="2 2.6"/><path d="M8.8 5.8L12 2.6l3.2 3.2"/>',
+  ressortir: '<path d="M12 5v13"/><path d="M7 13l5 5.5 5-5.5"/>',
+  lobcoupe: '<path d="M4 19C7 6 14 4 19 10"/><path d="M14.5 10.5l4.7-.2-.4-4.6"/>',
+  ecarter: '<path d="M5 8l13 8"/><path d="M13 17h5.6l-1.4-5.4"/>',
+  drive: '<path d="M5 20.5c6.5-2 9.5-7 10.5-14.5"/><path d="M11.8 8.6L15.5 5l3.4 4"/>',
+  cross: '<path d="M5 20L18 7M19 20L6 7"/><path d="M12.5 6.5h6v6"/><path d="M11.5 6.5h-6v6"/>',
+  inout: '<path d="M8 21v-6l7-3.5L8 8V3.5"/><path d="M5 6.2l3-3 3 3"/>',
+  tir: '<path d="M3 21C5 10 11.5 5.5 17.5 9"/><path d="M14.5 11h7"/><path d="M15.6 11l1.4 4.2M20.4 11L19 15.2"/>',
+  passe: '<circle cx="5" cy="17.5" r="2.6"/><circle cx="19" cy="6.5" r="2.6"/><path d="M7.6 15.6l8.6-6.4"/><path d="M12.6 8.6l3.8.5-.5 3.8"/>',
+  jab: '<path d="M6 20l4-8 4 2 5-8"/><path d="M14.5 6H19v4.5"/><path d="M4 20h6"/>',
+  hesi: '<path d="M4 18c3-1 4-4 6-4s2 2 4 2 4-6 6-10"/><path d="M16.5 7.5L20 6l.8 3.7"/>',
+  jambes: '<path d="M12 3v5M12 8L6 21M12 8l6 13"/><path d="M4 12c4 5 12 5 16 0" stroke-dasharray="2 2.6"/>',
+  dos: '<circle cx="12" cy="6" r="3"/><path d="M8 21v-7c0-3 8-3 8 0v7"/><path d="M4 14c2 5 14 5 16 0" stroke-dasharray="2 2.6"/>',
+  spin: '<path d="M19 12a7 7 0 1 1-3-5.7"/><path d="M19 3v4.5h-4.5"/>',
+  roll: '<path d="M6 20a6 6 0 1 1 7-9"/><path d="M13 11l7-7"/><path d="M15 4h5v5"/>',
+  popout: '<path d="M18 4L7 15"/><path d="M6 9.5V16h6.5"/><circle cx="19" cy="19" r="2.4"/>',
+  relais: '<path d="M4 20l7-8"/><path d="M8 12h3.2v3.2"/><path d="M14 4v16M14 12h6"/>',
+  slip: '<path d="M5 21C9 13 12 9 20 4"/><path d="M15 3.5L20.4 4l-1 5.2"/><path d="M4 12l4 3" stroke-dasharray="2 2.6"/>',
+  sceller: '<circle cx="9" cy="7" r="3"/><path d="M3 20c0-5 3-8 6-8s6 3 6 8"/><path d="M18 5v14"/>',
+  foncer: '<circle cx="15" cy="6" r="3"/><path d="M4 20L12 10"/><path d="M7.5 10.5L12 10l-.5 4.5"/>',
+  contourner: '<path d="M5 20c0-8 12-4 12-13"/><path d="M13.5 9.5L17 6l3.4 3.6"/><path d="M8 8l4 4M12 8l-4 4"/>',
+  claquer: '<circle cx="8" cy="6" r="3"/><path d="M11 8l8 8"/><path d="M14.5 16.5l4.8-.2.2-4.8"/>',
+  replier: '<path d="M19 5H9a5 5 0 0 0 0 10h9"/><path d="M14.5 11.5L18 15l-3.5 3.5"/>',
+  reposer: '<path d="M19 12a7 7 0 1 1-3-5.7"/><path d="M19 3v4.5h-4.5"/><path d="M9 12h6"/>',
+  pop: '<path d="M12 21V5"/><path d="M8 9l4-4 4 4"/><path d="M5 16h4"/>',
+  curl: '<path d="M6 21V11a6 6 0 0 1 12 0v3"/><path d="M14.5 11.5L18 15l3-3.5"/>',
+  fade: '<path d="M5 6c2 8 7 11 14 11"/><path d="M15.5 13.5L19 17l-3.5 3.5"/><path d="M11 4v4"/>',
+  back: '<path d="M6 5v8a5 5 0 0 0 10 0V4"/><path d="M12.5 7.5L16 4l3.5 3.5"/>',
+  attaquerco: '<path d="M4 20l7-8"/><path d="M11 12l9-7"/><path d="M15 4h5v5"/><path d="M14 18l4 2"/>',
+  garder: '<circle cx="12" cy="7" r="3"/><path d="M6 20c0-5 3-8 6-8s6 3 6 8"/><circle cx="17" cy="14" r="2"/>',
+  pasdecote: '<path d="M4 17h13"/><path d="M13 13l4 4-4 4"/><circle cx="8" cy="7" r="3"/>',
+  ecran: '<circle cx="8" cy="16" r="3.4"/><path d="M14 8v12"/><path d="M8 12.5C8 6 12 4 20 4"/><path d="M17 1.5L20 4l-3 2.5"/>',
+  sans: '<path d="M18 8v12"/><path d="M16 18C8 18 5 13 5 6"/><path d="M2.5 9L5 5.5 7.8 9"/>',
+  tourner: '<path d="M5 20c0-9 4-13 13-13"/><path d="M14.5 3.5L18.5 7l-4 3.5"/><circle cx="8" cy="8" r="2"/>',
+  split: '<circle cx="6" cy="9" r="3"/><circle cx="18" cy="9" r="3"/><path d="M12 21V4"/><path d="M9 7l3-3 3 3"/>',
+  pocket: '<circle cx="5" cy="18" r="2.6"/><path d="M7.5 17.5l5 3 6-11" stroke-dasharray="3 2.6"/><path d="M15 9.5l3.8-.6.6 4"/>',
+  lob: '<circle cx="4.5" cy="18.5" r="2.4"/><path d="M6 16C8 3 17 3 19 13" stroke-dasharray="3 2.6"/><path d="M16 10.5l3 3 2.4-3.4"/>',
+  reculer: '<path d="M19 12H6"/><path d="M11 7l-5 5 5 5"/><path d="M21 5v14"/>',
+  dropstep: '<path d="M5 20v-7a5 5 0 0 1 5-5h9"/><path d="M15 4l4 4-4 4"/>',
+  dropfond: '<path d="M5 20v-7a5 5 0 0 1 5-5h9"/><path d="M15 4l4 4-4 4"/>',
+  dropmilieu: '<path d="M19 20v-7a5 5 0 0 0-5-5H5"/><path d="M9 4L5 8l4 4"/>',
+  hook: '<path d="M4 20c0-10 6-15 13-13"/><circle cx="18.5" cy="8.5" r="2.6"/><path d="M4 20h4"/>',
+  upunder: '<path d="M6 20V6"/><path d="M3 9l3-3 3 3"/><path d="M11 13c4 0 5 5 9 5"/><path d="M17 14.5l3 3.5-4 2.5"/>',
+  fadeaway: '<path d="M8 21l4-9 5 3"/><path d="M14 8c-2-4-6-4-9-1"/><path d="M5 3v4h4"/>',
+  facetir: '<path d="M6 10a6 6 0 1 1 2 8"/><path d="M4 14l4 4-5 2"/><path d="M14 11l4-4"/>',
+  layup: '<path d="M4 21c3-9 7-13 12-14"/><path d="M15 9h6"/><path d="M16 9l1 4M20 9l-1 4"/>',
+  euro: '<path d="M4 21l5-6 5 3 6-10"/><path d="M15.5 8H20v4.5"/>',
+  reverse: '<path d="M4 21C4 9 10 4 14 4s6 3 6 6-3 5-6 4"/><path d="M16.5 11l-3 3 3 2.5"/>',
+  floater: '<path d="M4 21C6 4 14 2 19 12"/><path d="M16 12h6"/>',
+  pullup: '<path d="M4 21h5V9"/><path d="M6 12l3-3 3 3"/><circle cx="17" cy="6" r="3"/>',
+  stepback: '<path d="M20 20H9"/><path d="M12 16l-4 4 4 4" transform="translate(0 -1)"/><circle cx="16" cy="7" r="4"/>',
+  agressif: '<path d="M12 22c4.2 0 7-3 7-7 0-4.4-3.2-6.6-4.2-10.5C13.6 7.6 12 8.6 11 10.6 10 9.4 9.8 7.8 10 6.5 6.6 8.6 5 11.6 5 15c0 4 2.8 7 7 7z"/>',
+  passif: '<path d="M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z"/>',
+  grand: '<path d="M12 3v18M7.5 7.5L12 3l4.5 4.5M7.5 16.5L12 21l4.5-4.5"/>',
+  collant: '<path d="M13 2L4.5 13.5h6.5L10 22l8.5-11.5H12z"/>',
+  hasard: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>',
+  check: '<path d="M4.5 12.5l5 5 10-11"/>',
+  tilde: '<path d="M4 13.5c2.5-3 5-3 8 0s5.5 3 8 0"/>',
+  nope: '<path d="M6 6l12 12M18 6L6 18"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  flame: '<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-1 3-3 4-4 6-1-1-1-3-1-4-3 2-5 5-5 8 0 4 3 7 7 7z"/>',
+  whistle: '<circle cx="9" cy="14.5" r="5"/><path d="M13.2 12L21 8.5v4l-7 1.8"/><path d="M4.5 5.5l2 2M9 3v3M13.5 5.5l-2 2"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2.5h6"/>',
+  ruler: '<path d="M7 3v18M7 3h4M7 7.5h2.5M7 12h4M7 16.5h2.5M7 21h4"/><path d="M15 7l2-3 2 3M17 4v16M15 17l2 3 2-3"/>'
+};
+const icon = (name, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] || ''}</svg>`;
+const QUALITY_ICON = { bon: 'check', moyen: 'tilde', mauvais: 'nope' };
+const OUTCOME_COLOR = { panier: 'var(--good)', rate: 'var(--mid)', contre: 'var(--mid)', perte: 'var(--bad)', violation: 'var(--bad)' };
+
+/* ---------- Géométrie du demi-terrain (viewBox 400 × 300, panier en haut) ---------- */
+const COURT = {
+  rim: { x: 200, y: 46 },
+  wing: { gauche: { x: 68, y: 182 }, droite: { x: 332, y: 182 } },
+  top: { x: 200, y: 262 },
+  off: { gauche: { x: 90, y: 46 }, droite: { x: 310, y: 46 } },
+  corner: { gauche: { x: 20, y: 60 }, droite: { x: 380, y: 60 } },
+  pnr: { gauche: { x: 146, y: 210 }, droite: { x: 254, y: 210 } },
+  screen: { gauche: { x: 156, y: 240 }, droite: { x: 244, y: 240 } },
+  pose: { gauche: { x: 148, y: 218 }, droite: { x: 252, y: 218 } },
+  post: { loin: { gauche: { x: 118, y: 100 }, droite: { x: 282, y: 100 } }, pres: { gauche: { x: 146, y: 82 }, droite: { x: 254, y: 82 } } },
+  lane: { gauche: { milieu: { x: 172, y: 116 }, fond: { x: 150, y: 68 } },
+          droite: { milieu: { x: 228, y: 116 }, fond: { x: 250, y: 68 } } },
+  // Entrée au cercle depuis le poste bas : on finit de ce côté-là, tout près
+  lanePost: { gauche: { milieu: { x: 172, y: 82 }, fond: { x: 160, y: 54 } }, droite: { milieu: { x: 228, y: 82 }, fond: { x: 240, y: 54 } } },
+  reb: { pres: { gauche: { x: 156, y: 98 }, droite: { x: 244, y: 98 } }, loin: { gauche: { x: 120, y: 152 }, droite: { x: 280, y: 152 } } }
+};
+/** Numéros des trois coéquipières dessinées, sans reprendre celui de la joueuse. */
+function slotRoles(s) {
+  if (s.place) return s.place.roles;   // fin d'un système : les vraies joueuses, à leur vraie place
+  if (isLead(s)) return { meneuse: 3, aile: 2, interieure: 5 };
+  const me = PLAYER_STATS.poste, free = list => list.find(r => r !== me);
+  return { meneuse: free([1, 2]), aile: me === 1 ? 3 : free([2, 3]), interieure: free([4, 5]) };
+}
+/** Nom de chaque coéquipière (vide si l'effectif ne le donne pas). */
+function slotNames(s) { const r = slotRoles(s), n = x => (window.Systemes ? window.Systemes.nameOf(x) : ''); return { meneuse: n(r.meneuse), aile: n(r.aile), interieure: n(r.interieure) }; }
+/** Remplace « la meneuse », « l'extérieure », « l'intérieure n°4 »… par les prénoms de l'effectif dans un bloc affiché. */
+function applyNames(root) {
+  const s = ui.possession;
+  if (!s || !root) return;
+  const r = slotRoles(s), n = slotNames(s), lead = isLead(s);
+  const rules = [];
+  const inter = n.interieure, aile = n.aile, men = lead ? '' : n.meneuse;
+  if (inter) rules.push([/\b[LlTt]a (?:rouleuse|pivot)\b/g, inter], [/[Ll]’intérieure(?: n°\d)?/g, inter]);
+  else rules.push([/intérieure n°4/g, `intérieure n°${r.interieure}`]);
+  if (aile) rules.push([/[Ll]’(?:extérieure|ailière)(?: n°\d| libre)?/g, aile]);
+  else rules.push([/extérieure n°2/g, `extérieure n°${r.aile}`]);
+  if (men) rules.push([/\b[Ll]a meneuse\b/g, men]);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = w.nextNode(); node; node = w.nextNode()) {
+    let t = node.nodeValue;
+    rules.forEach(([re, to]) => { t = t.replace(re, to); });
+    [inter, aile, men].filter(x => x && /^[aeiouyhàâéèêëîïôûœ]/i.test(x)).forEach(x => { t = t.split(` de ${x}`).join(` d’${x}`).split(`que ${x}`).join(`qu’${x}`); });   // Tir d’Inès
+    if (t !== node.nodeValue) node.nodeValue = t;
+  }
+}
+/** Coéquipières. Avec la meneuse, les jetons deviennent 3 (aile), 2 (aile) et 5 (poseuse d'écran). */
+const isLead = s => startOf(s) === 'tete';
+/** Les coéquipières bougent : dans la raquette, elles ouvrent des lignes de passe. */
+function matesFor(s) {
+  const m = matesAt(s); if (s.zone !== 'raquette') return m;
+  const me = playerPos(s); return { meneuse: espacer(s, m.meneuse, me), aile: espacer(s, m.aile, me), interieure: espacer(s, m.interieure, me) };
+}
+function matesAt(s) {
+  const m = baseMates(s), P = s.place, at = s.at && s.at.zone === s.zone ? s.at : null;
+  if (at) { if (at.men) m.meneuse = at.men; if (at.int) m.interieure = at.int; }
+  if (!P) return m;
+  const me = playerPos(s), out = {}, keep = { meneuse: 'men', aile: 'wing', interieure: 'int' };
+  Object.entries(keep).forEach(([k, id]) => {
+    const moves = (k === 'interieure' && s.zone === 'pnr') || (k === 'meneuse' && s.zone === 'ps' && P.zone !== 'ps');
+    let p = moves ? bend(s, m[k]) : at && k === 'meneuse' && at.men ? at.men : at && k === 'interieure' && at.int ? at.int : P.mates[id];
+    const d = Math.hypot(p.x - me.x, p.y - me.y);
+    if (d < 30) p = { x: Math.max(16, Math.min(384, p.x + (p.x < me.x ? -1 : 1) * (34 - d))), y: p.y + 14 };   // elle laisse la place
+    out[k] = p;
+  });
+  return out;
+}
+/** Décale le dessin type d'un écran vers l'endroit où le système s'est vraiment arrêté (rien ne bouge près du cercle). */
+function bend(s, p) {
+  const P = s.place;
+  if (!P || !['tete', 'ps'].includes(P.zone)) return p;
+  const c = P.zone === 'ps' ? COURT.pose[s.wing] : COURT.top, w = Math.max(0, Math.min(1.15, (p.y - 70) / (c.y - 70)));
+  return { x: Math.max(14, Math.min(386, p.x + (P.me.x - c.x) * w)), y: Math.max(40, Math.min(290, p.y + (P.me.y - c.y) * w)) };
+}
+function baseMates(s) {
+  const w = s.wing, left = { x: 60, y: 178 }, right = { x: 340, y: 178 };
+  if (isLead(s)) return { meneuse: s.zone === 'raquette' && (s.lane || w) === w ? { x: w === 'gauche' ? 24 : 376, y: 78 } : w === 'gauche' ? left : right, aile: s.zone === 'raquette' && (s.lane || w) !== w ? { x: w === 'gauche' ? 376 : 24, y: 78 } : w === 'gauche' ? right : left,
+    interieure: s.zone === 'tete' ? COURT.screen[w] : s.zone === 'pnr' ? { x: w === 'gauche' ? 178 : 222, y: 158 } : { x: (s.lane || w) === 'gauche' ? 262 : 138, y: 80 } };
+  if (s.zone === 'ps' || (s.zone === 'coupe' && s.from === 'ps')) return { meneuse: { x: 200, y: 244 }, aile: { x: w === 'gauche' ? 340 : 60, y: 178 }, interieure: { x: w === 'gauche' ? 378 : 22, y: 54 } };
+  if (s.zone === 'sb' || s.zone === 'recep' || (s.zone === 'coupe' && s.from === 'sb')) return { meneuse: { x: 200, y: 262 }, aile: { x: w === 'gauche' ? 332 : 68, y: 182 }, interieure: s.zone === 'sb' ? { x: w === 'gauche' ? 92 : 308, y: 132 } : { x: w === 'gauche' ? 136 : 264, y: 92 } };
+  const k = w === 'droite' ? 1 : -1, X = dx => 200 + k * dx;
+  if (s.zone === 'raquette' && s.driveDir === 'fond') return { meneuse: { x: X(66), y: 240 }, aile: { x: X(-178), y: 66 }, interieure: { x: X(-66), y: 126 } };   // drive ligne de fond : coin opposé, coude opposé, et la meneuse suit
+  if (s.zone === 'raquette') return { meneuse: { x: X(88), y: 232 }, aile: { x: X(-138), y: 196 }, interieure: { x: X(-84), y: 66 } };   // drive au milieu : elle s'écarte sous le cercle, l'aile remonte
+  return { meneuse: { x: 200, y: 262 }, aile: { x: X(-132), y: 182 }, interieure: { x: X(-90), y: 74 } };
+}
+const helpBase = wing => ({ x: wing === 'gauche' ? 264 : 136, y: 96 });
+function unit(a, b) { const dx = b.x - a.x, dy = b.y - a.y, n = Math.hypot(dx, dy) || 1; return { x: dx / n, y: dy / n }; }
+const add = (p, v, k = 1) => ({ x: p.x + v.x * k, y: p.y + v.y * k });
+/** Vecteur latéral vers la main forte / faible de la joueuse (perpendiculaire à la direction du panier). */
+function sideVector(side, facing) {
+  const right = { x: -facing.y, y: facing.x };
+  const strong = PLAYER_STATS.mainForte === 'droite' ? right : { x: -right.x, y: -right.y };
+  return side === 'fort' ? strong : { x: -strong.x, y: -strong.y };
+}
+function playerPos(s) {
+  const P = s.place;
+  if (s.at && s.at.zone === s.zone) return s.at.me;   // l'action continue là où elle s'est arrêtée
+  if (P) {
+    if (['aile', 'recep'].includes(s.zone) && ['aile', 'recep'].includes(P.zone)) return P.me;
+    if (s.zone === P.zone && ['tete', 'ps'].includes(s.zone)) return P.me;
+    if (s.zone === P.zone && ((s.zone === 'raquette' && s.driveDir === P.driveDir) || (s.zone === 'poste' && s.depth === P.depth))) return P.me;
+  }
+  return ['tete', 'pnr', 'ps'].includes(s.zone) ? bend(s, basePos(s)) : basePos(s);
+}
+const fromPost = s => s.zone === 'raquette' && s.history.some(h => h.before.zone === 'poste');
+const basePos = s => (s.zone === 'reb' ? COURT.reb[s.loin ? 'loin' : 'pres'][s.wing] : fromPost(s) ? COURT.lanePost[s.wing][s.driveDir] : s.zone === 'ps' ? COURT.pose[s.wing] : s.zone === 'sb' ? COURT.off[s.wing] : s.zone === 'recep' ? (s.spot === 'coin' ? COURT.corner : COURT.wing)[s.wing] : s.zone === 'tete' ? COURT.top : s.zone === 'pnr' ? COURT.pnr[s.wing] : s.zone === 'poste' ? COURT.post[s.depth][s.wing] : s.zone === 'aile' ? (s.spot === 'coin' ? COURT.corner : COURT.wing)[s.wing] : s.zone === 'route' ? (leadRoute(s) ? { x: (s.wing === 'droite') === (s.from === 'pnr') ? 258 : 142, y: 172 } : { x: s.wing === 'droite' ? 292 : 108, y: 150 }) : s.zone === 'coupe' ? (s.spot === 'pres' ? COURT.post.pres : COURT.wing)[s.wing] : COURT.lane[s.lane || s.wing][s.driveDir]);
+/** Où est le ballon quand personne ne l'a encore lâché. */
+function ballAt(s, me, facing, mates) {
+  if (s.zone === 'reb') return { x: s.wing === 'droite' ? 216 : 184, y: 70 };   // en l'air, près du cercle
+  if (s.zone === 'sb' || s.zone === 'ps' || s.zone === 'coupe') return add(mates.meneuse, { x: s.wing === 'droite' ? 1 : -1, y: 0 }, 13);   // chez la meneuse
+  return s.zone === 'poste' ? add(me, facing, -11) : add(add(me, sideVector(s.ballSide, facing), 10), facing, 5);   // dos au panier : ballon devant elle
+}
+/** Place de chacune dans une situation. */
+function sceneOf(s) {
+  const me = playerPos(s), facing = unit(me, COURT.rim), m = matesFor(s);
+  const out = { me, def: defenderPos(s, me, facing).pos, help: helpPos(s, me, facing), men: m.meneuse, wing: m.aile, int: m.interieure, ball: ballAt(s, me, facing, m) };
+  return Object.assign(out, extrasOf(s, out));
+}
+/** La 5e attaquante et les trois défenseuses qui restent : on est dix sur le terrain. */
+function extrasOf(s, o) {
+  const P = s.place, far = (p, list) => Math.min(...list.map(q => Math.hypot(p.x - q.x, p.y - q.y)));
+  const taken = [o.me, o.men, o.wing, o.int], free = [{ x: 60, y: 178 }, { x: 340, y: 178 }, { x: 22, y: 62 }, { x: 378, y: 62 }, { x: 200, y: 262 }, { x: 128, y: 236 }, { x: 272, y: 236 }];
+  if (!P && (!s.x1p || far(s.x1p, taken) < 40)) s.x1p = free.sort((a, b) => far(b, taken) - far(a, taken))[0];   // elle garde sa place tant qu'elle ne gêne pas
+  const x1 = P ? espacer(s, P.mates.x1, o.me) : s.x1p, spot = { meneuse: o.men, aile: o.wing, interieure: o.int, extra: x1 }, ball = ballDe(s, o);
+  const ys = PLACES.filter(k => k !== guarded(s)).map(k => {
+    let p = offPos(s, k, spot[k], ball);
+    if (s.zone === 'raquette' && s.help > 0 && s.par === k) { const t = helpTarget(o.me, p); p = s.help === 2 ? t : { x: (p.x + t.x) / 2, y: (p.y + t.y) / 2 }; p = ecarter(ecarter(p, o.me, 36), o.def, 30); }   // c'est elle qui vient aider
+    else if (Math.hypot(p.x - o.def.x, p.y - o.def.y) < 24 || Math.hypot(p.x - o.me.x, p.y - o.me.y) < 28) p = { x: p.x + (p.x < o.me.x ? -20 : 20), y: p.y - 14 };
+    return p;
+  });
+  return { x1, y1: ys[0], y2: ys[1], y3: ys[2] };
+}
+/** Jamais plus près que n : elles ne se superposent pas. */
+function ecarter(p, q, n) { const d = Math.hypot(p.x - q.x, p.y - q.y); return d >= n ? p : d < 1 ? { x: q.x - n, y: q.y } : { x: q.x + (p.x - q.x) / d * n, y: q.y + (p.y - q.y) / d * n }; }
+/** Où est le ballon, pour les défenseuses loin de toi. */
+const ballDe = (s, o) => (s.zone === 'reb' ? { x: 200, y: 70 } : ['sb', 'ps', 'coupe'].includes(s.zone) ? o.men : o.me);
+/** Place d'une défenseuse sans ballon, selon sa façon de défendre. */
+function offPos(s, k, man, ball) {
+  const m = s.off && s.off[k] ? s.off[k].m : 'aide', rim = unit(man, COURT.rim), far = Math.hypot(man.x - COURT.rim.x, man.y - COURT.rim.y);
+  if (m === 'coupe') return add(add(man, unit(man, ball), 27), rim, 9);
+  if (m === 'serre') return add(man, rim, Math.min(26, far * 0.5));
+  const p = add(man, rim, Math.max(30, far * 0.42)), q = add(p, unit(p, ball), Math.min(34, Math.hypot(p.x - ball.x, p.y - ball.y) * 0.2));
+  return { x: Math.max(20, Math.min(380, q.x)), y: Math.max(52, q.y) };
+}
+/** Avant ta décision : à quelle distance de chaque couloir est chaque défenseuse ? C'est ce qui décide l'aide. */
+function mesurer(s) {
+  if (!s.off) return;
+  const o = sceneOf(s), at = { [guarded(s)]: o.help }; PLACES.filter(k => k !== guarded(s)).forEach((k, i) => { at[k] = o[`y${i + 1}`]; });
+  PLACES.forEach(k => { const p = at[k], d = {}; ['gauche', 'droite'].forEach(w => ['milieu', 'fond'].forEach(v => { const t = COURT.lane[w][v], mid = { x: (t.x + COURT.rim.x) / 2, y: (t.y + COURT.rim.y) / 2 }; d[w + v] = Math.min(Math.hypot(p.x - t.x, p.y - t.y), Math.hypot(p.x - mid.x, p.y - mid.y)); })); s.off[k].d = d; });
+}
+/** Coéquipières : elles s'écartent quand tu entres dans la raquette. */
+function espacer(s, p, me) {
+  if (s.zone !== 'raquette') return p;
+  const d = Math.hypot(p.x - me.x, p.y - me.y); if (d >= 78 || d < 1) return p;
+  return { x: Math.max(18, Math.min(382, me.x + (p.x - me.x) / d * 78)), y: Math.max(52, Math.min(286, me.y + (p.y - me.y) / d * 78)) };
+}
+/** Vers quoi regarde chaque défenseuse, comment sont ses pieds, où est sa main. */
+function faceAll(s, o) {
+  const d = s.def, A = (p, q) => Math.atan2(q.y - p.y, q.x - p.x), ball = ballAt(s, o.me, unit(o.me, COURT.rim), matesFor(s)), turn = (a, v, k = 0.75) => Math.atan2(Math.sin(a) + v.y * k, Math.cos(a) + v.x * k);
+  const sideOf = (p, a, q) => (Math.sin(A(p, q) - a) >= 0 ? 1 : -1);   // bras droit (1) ou gauche (-1)
+  let a = A(o.def, o.me), main = 0;
+  if (s.zone === 'reb') a = s.box === 'bloquee' ? A(o.me, COURT.rim) : A(o.def, { x: 200, y: 70 });
+  else if (s.zone === 'ps') a = s.read === 'change' ? a : A(o.def, o.men);
+  else if (s.zone === 'coupe') { if (s.read === 'oubli') a = A(o.def, ball); else if (s.read === 'devant') main = sideOf(o.def, a, ball); }
+  else if (s.zone === 'tete' && d.lean === 'triche' && d.posture !== 'desequilibre') a = turn(a, { x: s.wing === 'droite' ? 1 : -1, y: 0 });
+  else if (o.lean) a = turn(a, o.lean, 0.9);
+  Sym.set($('#tokDef'), { a, pied: d.pied || 'neutre', main, bras: d.posture === 'feinte' });
+  const near = (s.zone === 'raquette' || s.zone === 'poste') && s.help > 0 && (!s.par || s.par === guarded(s));
+  Sym.set($('#tokHelp'), { a: near || s.zone === 'pnr' || (s.zone === 'sb' && s.read === 'change') ? A(o.help, o.me) : A(o.help, ball), pied: 'neutre', main: 0, bras: near && s.help === 2 });
+  const ids = ['meneuse', 'aile', 'interieure', 'extra'].filter(k => k !== guarded(s)), spot = { meneuse: o.men, aile: o.wing, interieure: o.int, extra: o.x1 };
+  ids.forEach((k, i) => {
+    const p = o[`y${i + 1}`], aide = s.zone === 'raquette' && s.help > 0 && s.par === k, no = !!(s.deny && s.deny[k]) && !aide, q = aide ? A(p, o.me) : no || (s.off && s.off[k] && s.off[k].m === 'serre') ? A(p, spot[k]) : A(p, ball);
+    Sym.set($(`#tok_y${i + 1}`), { a: q, pied: 'neutre', main: no ? sideOf(p, q, ball) : 0, bras: aide && s.help === 2 });
+  });
+}
+/** Pendant un film, elles tournent avec le jeu : la tienne vers toi, les autres vers le ballon. */
+function faceFilm() {
+  const P = id => { const el = $(id); return el && el._p && el.style.display !== 'none' ? el._p : null; }, me = P('#tokMe'), b = P('#ballTok'); if (!me || !b) return;
+  [['#tokDef', me], ['#tokHelp', b], ['#tok_y1', b], ['#tok_y2', b], ['#tok_y3', b]].forEach(([id, q]) => { const p = P(id); if (p && Math.hypot(q.x - p.x, q.y - p.y) > 4) Sym.set($(id), { a: Math.atan2(q.y - p.y, q.x - p.x) }); });
+}
+const guarded = s => (s.zone === 'ps' || (s.zone === 'coupe' && s.from === 'ps') ? 'meneuse' : 'interieure');   // celle que défend celle qui aide
+function setPos(el, p) { el._p = p; el.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`; }
+function setXY(el, p) { el.setAttribute('x', p.x.toFixed(1)); el.setAttribute('y', p.y.toFixed(1)); }
+
+function defenderPos(s, me, facing) {
+  const d = s.def;
+  if (s.zone === 'reb') {
+    const k = s.wing === 'droite' ? 1 : -1, lat = { x: -facing.y * k, y: facing.x * k };
+    return { pos: s.box === 'bloquee' ? add(me, facing, 21) : s.box === 'cote' ? add(add(me, lat, 24), facing, 3) : add(add(me, lat, 34), facing, 24), lean: null };
+  }
+  if (s.zone === 'ps') {
+    const q = { drop: { x: 222, y: 146 }, sortie: { x: 252, y: 262 }, trappe: { x: 228, y: 264 }, change: { x: 212, y: 214 }, avance: { x: 262, y: 262 } }[s.read];
+    return { pos: bend(s, { x: s.wing === 'droite' ? q.x : 400 - q.x, y: q.y }), lean: null };
+  }
+  if (s.zone === 'sb') {
+    const q = { bloque: { x: 312, y: 104 }, suit: { x: 336, y: 32 }, dessous: { x: 266, y: 112 }, devant: { x: 348, y: 92 }, change: { x: 284, y: 40 } }[s.read];
+    return { pos: { x: s.wing === 'droite' ? q.x : 400 - q.x, y: q.y }, lean: null };
+  }
+  if (s.zone === 'route') {
+    const lat = sideVector(s.ballSide, facing), q = { carre: [33, 0], emporte: [28, 19], recule: [56, 0], battu: [10, -30] }[s.read];
+    return { pos: add(add(me, facing, q[0]), lat, q[1]), lean: s.read === 'emporte' ? lat : s.read === 'battu' ? { x: -lat.x, y: -lat.y } : null };
+  }
+  if (s.zone === 'coupe') {
+    const m = matesFor(s).meneuse, ball = unit(me, m), in_ = unit(me, { x: 200, y: s.spot === 'pres' ? 120 : 80 });
+    return { pos: s.read === 'devant' ? add(me, ball, 22) : s.read === 'derriere' ? add(me, facing, s.spot === 'pres' ? 20 : 40) : add(me, in_, 38), lean: null };
+  }
+  if (s.zone === 'recep') return { pos: add(me, facing, { ouvert: 74, sprint: 52, controle: 34 }[s.open]), lean: s.open === 'sprint' ? { x: s.wing === 'droite' ? 1 : -1, y: 0 } : null };
+  if (s.zone === 'tete') {
+    let pos = add(me, facing, { colle: 33, retrait: 58, feinte: 31, desequilibre: 33 }[d.posture]);
+    const toScreen = s.wing === 'droite' ? 1 : -1;
+    if (d.posture === 'desequilibre') pos = { x: pos.x + toScreen * 24, y: pos.y + 4 };
+    else if (d.lean === 'triche') pos = { x: pos.x + toScreen * 15, y: pos.y + 4 };
+    return { pos, lean: d.posture === 'desequilibre' ? { x: toScreen, y: 0 } : null };
+  }
+  if (s.zone === 'pnr') {   // dessus : il poursuit ; dessous : il coupe entre l'écran et le cercle ; change : il est resté sur la rouleuse
+    const k = s.wing === 'droite' ? 1 : -1;
+    if (s.cover === 'change' || s.cover === 'battu') return { pos: bend(s, { x: 200 + k * 12, y: 136 }), lean: null };
+    if (s.cover === 'trappe') return { pos: { x: me.x - k * 22, y: me.y - 4 }, lean: null };
+    return s.chase === 'dessous' ? { pos: { x: me.x - k * 2, y: me.y - 44 }, lean: null } : { pos: { x: me.x - k * 27, y: me.y + 10 }, lean: null };
+  }
+  if (s.zone === 'aile') {
+    const dist = { colle: 33, retrait: 60, feinte: 31, desequilibre: 33 }[d.posture];
+    let pos = add(me, facing, dist), lean = null;
+    if (d.posture === 'desequilibre') lean = sideVector(d.shade !== 'neutre' ? d.shade : otherSide(s.ballSide), facing);
+    else if (d.shade !== 'neutre' && d.posture !== 'feinte') lean = sideVector(d.shade, facing);
+    if (lean) pos = add(pos, lean, d.posture === 'desequilibre' ? 22 : 11);
+    return { pos, lean: d.posture === 'desequilibre' ? lean : null };
+  }
+  if (s.zone === 'poste') {   // dans le dos, décalé du côté qu'il ferme
+    let pos = add(me, facing, { colle: 29, retrait: 44, feinte: 28, desequilibre: 29 }[d.posture]);
+    const lean = d.shade !== 'neutre' ? sideVector(d.shade, facing) : null;
+    if (d.posture === 'desequilibre') { const l = lean || sideVector('fort', facing); return { pos: add(pos, l, 20), lean: l }; }
+    if (lean && d.posture !== 'feinte') pos = add(pos, lean, 11);
+    return { pos, lean: null };
+  }
+  if (d.posture === 'colle') return { pos: add(me, facing, 30), lean: null };
+  if (d.posture === 'feinte') return { pos: add(me, facing, 29), lean: null };
+  const lean = sideVector(otherSide(s.ballSide), facing);      // battu : il court derrière toi
+  return { pos: add(add(me, facing, -30), lean, 11), lean };
+}
+/** Où se place celle qui vient aider : devant toi, sur ton chemin. */
+function helpTarget(me, base) { return add(add(me, unit(me, COURT.rim), 20), unit(me, base), 14); }
+function helpPos(s, me, facing) {
+  if (s.zone === 'ps') { const q = s.read === 'change' ? { x: 262, y: 190 } : s.read === 'trappe' ? { x: 172, y: 232 } : { x: 196, y: 214 }; return bend(s, { x: s.wing === 'droite' ? q.x : 400 - q.x, y: q.y }); }
+  if (s.zone === 'sb') { const q = s.read === 'change' ? { x: 334, y: 152 } : { x: 280, y: 138 }; return { x: s.wing === 'droite' ? q.x : 400 - q.x, y: q.y }; }
+  if (s.zone === 'coupe' && s.from === 'ps') { const m = matesFor(s).meneuse; return add(m, unit(m, COURT.rim), 26); }
+  if (s.zone === 'coupe') { const m = matesFor(s).interieure; return add(m, unit(m, COURT.rim), 20); }
+  if (s.zone === 'route' && leadRoute(s)) { const m = matesFor(s).interieure; return { x: m.x + (COURT.rim.x - m.x) * 0.36, y: m.y + (COURT.rim.y - m.y) * 0.36 }; }
+  const hb = s.zone === 'reb' ? helpBase(s.wing) : offPos(s, 'interieure', matesFor(s).interieure, me);
+  if (s.zone === 'recep' || s.zone === 'reb') return hb;
+  if (s.zone === 'tete' && s.place) return { x: s.place.mates.int.x + (s.wing === 'droite' ? 10 : -10), y: s.place.mates.int.y - 34 };
+  if (s.zone === 'tete') return { x: COURT.screen[s.wing].x + (s.wing === 'droite' ? 10 : -10), y: 204 };
+  if (s.zone === 'pnr') {
+    const k = s.wing === 'droite' ? 1 : -1;
+    return { drop: bend(s, { x: 200 + k * 30, y: 112 }), sortie: { x: me.x + k * 4, y: me.y - 25 }, trappe: { x: me.x + k * 16, y: me.y - 18 }, change: { x: me.x - k * 4, y: me.y - 40 }, battu: { x: me.x - k * 30, y: me.y + 4 } }[s.cover];
+  }
+  const base = hb;
+  if (s.zone === 'aile' || s.zone === 'route' || s.help === 0 || (s.zone === 'raquette' && s.par && s.par !== guarded(s))) return base;
+  const target = s.zone === 'poste' ? add(me, sideVector(dirToSide(s.wing, 'milieu'), facing), 27) : helpTarget(me, base);
+  return s.help === 2 ? target : ecarter({ x: (base.x + target.x) / 2, y: (base.y + target.y) / 2 }, me, 36);
+}
+
+/** Trajet de dribble en notation de coach : ligne en zigzag le long d'une courbe, avec une pointe de flèche. */
+function zigzagPath(a0, c, a1) {
+  const q = t => ({ x: (1 - t) * (1 - t) * a0.x + 2 * (1 - t) * t * c.x + t * t * a1.x, y: (1 - t) * (1 - t) * a0.y + 2 * (1 - t) * t * c.y + t * t * a1.y });
+  const N = 8, pts = [];
+  for (let i = 0; i <= N; i++) {
+    const p = q(i / N), p2 = q(Math.min(1, (i + 0.5) / N)), p1 = q(Math.max(0, (i - 0.5) / N));
+    const d = unit(p1, p2), off = i === 0 || i === N ? 0 : (i % 2 ? 5 : -5);
+    pts.push({ x: p.x - d.y * off, y: p.y + d.x * off });
+  }
+  const end = pts[N], dir = unit(pts[N - 1], end), back = { x: end.x - dir.x * 10, y: end.y - dir.y * 10 };
+  const f = n => n.toFixed(1);
+  return 'M' + pts.map(p => `${f(p.x)} ${f(p.y)}`).join(' L') +
+    ` M${f(back.x - dir.y * 6)} ${f(back.y + dir.x * 6)} L${f(end.x)} ${f(end.y)} L${f(back.x + dir.y * 6)} ${f(back.y - dir.x * 6)}`;
+}
+
+/** Demi-terrain (entraînement) ou terrain entier (match). */
+function setCourtMode(full) {
+  const svg = $('#court');
+  if (svg.classList.contains('fullcourt') === full) return;
+  const kit = window.Systemes && window.Systemes.kit;
+  svg.classList.toggle('fullcourt', full);
+  $('#screenGame .game-grid').classList.toggle('wide', full);
+  if (full) { $('#courtFull').innerHTML = kit.fullLines(); svg.setAttribute('viewBox', kit.FULL_VIEW); $('#courtG').setAttribute('transform', kit.TO_RIGHT); }
+  else { svg.setAttribute('viewBox', '0 0 400 300'); $('#courtG').removeAttribute('transform'); }
+  $('#courtFull').style.display = full ? '' : 'none';
+}
+const LECTURE_DESSIN = ['aile', 'tete', 'recep', 'route', 'poste'];
+/** Dessine la situation. `entry` (facultatif) anime la fin d'action : tir, passe, perte. */
+function renderCourt(s, entry = null, instant = false) {
+  const svg = $('#court');
+  setCourtMode(!!s.match && window.Match.full());
+  if (instant) svg.classList.add('no-anim');
+  const me = playerPos(s), facing = unit(me, COURT.rim), d = s.def;
+  setPos($('#tokMe'), me);
+
+  const { pos: dp, lean } = defenderPos(s, me, facing);
+  const tokDef = $('#tokDef');
+  setPos(tokDef, dp);
+  tokDef.setAttribute('class', `token def p-${d.posture}`);
+  const body = tokDef.querySelector('.body');
+  body.style.transform = d.posture === 'feinte' ? 'scale(1.12)' : 'none';
+  const beaten = s.zone === 'raquette' && d.posture === 'desequilibre';
+  const defTag = tokDef.querySelector('.tag');
+  defTag.textContent = s.zone === 'route' ? ROUTES[s.read].tag : s.zone === 'coupe' ? COUPES[s.read].tag : s.zone === 'reb' ? BLOCAGES[s.box].tag : s.zone === 'ps' ? POSES[s.read].tag : s.zone === 'sb' ? SUIVIS[s.read].tag : s.zone === 'recep' ? RETOURS[s.open].tag : s.zone === 'pnr' ? (s.cover === 'change' || s.cover === 'battu' ? 'SUR LA 5' : s.chase === 'dessous' ? 'DESSOUS' : 'DESSUS') : s.zone === 'tete' && d.lean === 'triche' && d.posture !== 'desequilibre' ? 'TRICHE' : beaten ? 'BATTU' : postureOf(s).label.toUpperCase();
+  if (!ui.beginner && LECTURE_DESSIN.includes(s.zone)) defTag.textContent = '';   // mode expert : on lit le dessin
+  defTag.setAttribute('y', beaten || (s.zone === 'sb' && s.read === 'suit') || (s.zone === 'ps' && ['sortie', 'trappe', 'avance'].includes(s.read)) || (s.zone === 'pnr' && s.chase === 'dessus' && s.cover !== 'change' && s.cover !== 'battu') ? 27 : -24); // battu : il est derrière toi, l'étiquette passe dessous
+
+  const tokHelp = $('#tokHelp');
+  setPos(tokHelp, helpPos(s, me, facing));
+  tokHelp.classList.toggle('on', s.zone === 'pnr' || ((s.zone === 'raquette' || s.zone === 'poste') && s.help > 0 && (!s.par || s.par === guarded(s))));
+  tokHelp.querySelector('.tag').textContent = s.zone === 'pnr' ? COUVERTURES[s.cover].tag : s.zone === 'raquette' && (!s.par || s.par === guarded(s)) ? ['', 'AIDE', 'AIDE !'][s.help] : s.zone === 'poste' ? ['', 'ARRIVE', 'À DEUX !'][s.help] : '';
+
+  tokHelp.querySelector('.tag').setAttribute('y', s.zone === 'poste' ? 28 : -17);   // au poste, elle vient d'en bas : étiquette dessous
+  const mates = matesFor(s), lead = isLead(s);
+  const roles = slotRoles(s), names = slotNames(s);
+  [['#mateMen', 'meneuse'], ['#mateWing', 'aile'], ['#mateInt', 'interieure']].forEach(([id, k]) => {
+    $(`${id} .tnum`).textContent = roles[k];
+    $(`${id} .name`).textContent = names[k] || (k === 'meneuse' && !lead && roles[k] === 1 ? 'meneuse' : '');
+  });
+  $('#tokMe .tnum').textContent = lead && !s.place ? '1' : 'J';
+  const tint = (id, r) => $(id).style.setProperty('--pc', `var(--p${r},var(--blue))`);   // couleur du poste
+  tint('#tokMe', lead && !s.place ? 1 : PLAYER_STATS.poste); tint('#mateMen', roles.meneuse); tint('#mateWing', roles.aile); tint('#mateInt', roles.interieure);
+  setPos($('#mateMen'), mates.meneuse); setPos($('#mateWing'), mates.aile); setPos($('#mateInt'), mates.interieure);
+  // Match : dix joueuses sur le terrain
+  const ten = true, E = ten ? extrasOf(s, { me, def: dp, men: mates.meneuse, wing: mates.aile, int: mates.interieure }) : null;
+  ['x1', 'y1', 'y2', 'y3'].forEach(id => { const el = $(`#tok_${id}`); el.style.display = ten ? '' : 'none'; if (ten) setPos(el, E[id]); });
+  PLACES.filter(k => k !== guarded(s)).forEach((k, i) => { const el = $(`#tok_y${i + 1}`), hit = s.zone === 'raquette' && s.help > 0 && s.par === k; el.classList.toggle('on', hit); el.querySelector('.tag').textContent = hit ? ['', 'AIDE', 'AIDE !'][s.help] : ''; });
+  if (ten) {
+    const r = roles.extra || [1, 2, 3, 4, 5].find(x => ![PLAYER_STATS.poste, roles.meneuse, roles.aile, roles.interieure].includes(x)) || 5;
+    $('#tok_x1 .tnum').textContent = r; $('#tok_x1 .name').textContent = window.Systemes ? window.Systemes.nameOf(r) : ''; tint('#tok_x1', r);
+  }
+  const two = s.zone === 'pnr' && (s.cover === 'sortie' || s.cover === 'trappe');
+  const libre = k => s.zone === 'raquette' && s.help > 0 && (s.par || 'interieure') === k;
+  $('#mateInt').classList.toggle('open', libre('interieure') || two); $('#mateMen').classList.toggle('open', libre('meneuse')); $('#tok_x1').classList.toggle('open', libre('extra'));
+  $('#mateWing').classList.toggle('open', (s.zone === 'poste' && s.help > 0) || libre('aile'));
+
+  faceAll(s, { me, def: dp, lean, help: helpPos(s, me, facing), men: mates.meneuse, wing: mates.aile, int: mates.interieure, ...E });
+
+  // Écran : la barre de la poseuse
+  const bar = $('#screenBar');
+  if (s.zone === 'sb') {
+    const k = s.wing === 'droite' ? 1 : -1, c = matesFor(s).interieure;
+    bar.setAttribute('d', `M${c.x - k * 10} ${c.y - 18}L${c.x + k * 12} ${c.y - 18}`); bar.style.opacity = 1;
+  } else if (s.zone === 'tete' || s.zone === 'ps') {
+    const c = s.zone === 'ps' ? me : s.place ? mates.interieure : COURT.screen[s.wing], k = s.wing === 'droite' ? 1 : -1;
+    bar.setAttribute('d', `M${c.x - k * 20} ${c.y - 4}L${c.x - k * 10} ${c.y + 18}`); bar.style.opacity = 1;
+  } else bar.style.opacity = 0;
+
+  // Flèche animée : direction d'un drive direct (côté de la main qui tient le ballon)
+  const arrow = $('#driveArrow');
+  if (s.zone === 'aile' && s.dribble !== 'mort' && !s.over) {
+    const lat = sideVector(s.ballSide, facing), a0 = add(me, lat, 15), c = add(me, lat, 38), a1 = add(add(me, facing, 30), lat, 34);
+    arrow.setAttribute('d', zigzagPath(a0, c, a1));
+    arrow.style.opacity = 1;
+  } else arrow.style.opacity = 0;
+
+  // Porte fermée : trait rouge lumineux du côté qu'il bloque
+  const door = $('#door');
+  if ((s.zone === 'aile' || s.zone === 'poste') && d.shade !== 'neutre' && (d.posture === 'colle' || d.posture === 'retrait')) {
+    const c = add(dp, sideVector(d.shade, facing), 15), p1 = add(c, facing, -9), p2 = add(c, facing, 9);
+    door.setAttribute('x1', p1.x.toFixed(1)); door.setAttribute('y1', p1.y.toFixed(1));
+    door.setAttribute('x2', p2.x.toFixed(1)); door.setAttribute('y2', p2.y.toFixed(1));
+    door.style.opacity = 1;
+  } else door.style.opacity = 0;
+
+  // Repères « milieu » / « fond »
+  const lm = $('#lblMid'), lb = $('#lblBase');
+  if (s.zone === 'aile' || s.zone === 'poste') {
+    const midSide = strongDirection(s.wing) === 'milieu' ? 'fort' : 'faible';
+    const far = s.zone === 'poste' ? 62 : 52;
+    setXY(lm, add(add(me, sideVector(midSide, facing), far), facing, -14));
+    setXY(lb, add(add(me, sideVector(otherSide(midSide), facing), far), facing, s.zone === 'poste' ? -34 : -14));
+    lb.style.opacity = 0.9;
+    lm.style.opacity = s.zone === 'poste' && s.help > 0 ? 0 : 0.9;   // la prise à deux arrive justement par là
+  } else lm.style.opacity = lb.style.opacity = 0;
+
+  // Ballon
+  let bp = ballAt(s, me, facing, mates);
+  if (entry && entry.exec.end) {
+    const ex = entry.exec;
+    if (ex.end === 'perte') bp = add(dp, facing, -4);
+    else if (ex.target) bp = mates[ex.target];
+    else if (ex.end === 'contre') bp = add(dp, facing, 10);
+    else if (ex.end === 'panier' || ex.end === 'rate') bp = COURT.rim;
+  }
+  setPos($('#ballTok'), bp);
+
+  if (instant) { void svg.getBoundingClientRect(); requestAnimationFrame(() => svg.classList.remove('no-anim')); }
+}
+function flashRim() { restartAnim($('#rim'), 'flash'); }
+
+/** Texte flottant sur le terrain (+3, CONTRÉ !, IL MORD !…). */
+function floatText(txt, color, at) {
+  const t = $('#floatTxt');
+  t.textContent = txt;
+  t.style.fill = color;
+  const half = txt.length * 9.5 + 8;          // le texte ne doit pas sortir du terrain
+  const full = $('#court').classList.contains('fullcourt');
+  setXY(t, full ? { x: at.x, y: Math.max(half, at.y) } : { x: Math.max(half, Math.min(400 - half, at.x)), y: at.y });
+  restartAnim(t, 'go');
+}
+const SUCCESS_FLOAT = { feinte: 'IL MORD !', drive: 'PASSÉE !', cross: 'DÉCALÉ !', tourner: 'PASSÉE !', sans: 'PASSÉE !', split: 'ENTRE LES DEUX !', ecran: 'ÉCRAN !', roll: 'SERVIE !', foncer: 'REBOND !', contourner: 'REBOND !', claquer: 'VIVANT !', popout: 'SERVIE !', relais: 'SERVIE !', slip: 'SERVIE !', sceller: 'SCELLÉE !', pop: 'SERVIE !', fade: 'SERVIE !', curl: 'SERVIE !', back: 'BACKDOOR !', attaquerco: 'PASSÉE !', reculer: 'ELLE AVANCE', dropfond: 'ENFERMÉ !', dropmilieu: 'ENFERMÉ !', inout: 'DÉCALÉ !', jambes: 'DÉCALÉ !', dos: 'DÉCALÉ !', spin: 'DÉCALÉ !', hesi: 'DÉCALÉ !', jab: 'IL RECULE !' };
+function courtReaction(entry) {
+  const s = ui.possession, ex = entry.exec, me = playerPos(s);
+  const above = { x: Math.max(60, Math.min(340, me.x)), y: Math.max(40, me.y - 30) };
+  if (ex.end === 'panier') floatText(`+${ex.points}`, 'var(--volt)', { x: 200, y: 96 });
+  else if (ex.rebound) floatText('REBOND ?', 'var(--mid)', { x: 200, y: 96 });
+  else if (ex.end === 'rate') floatText('RATÉ', 'var(--mid)', { x: 200, y: 96 });
+  else if (ex.end === 'contre') floatText('CONTRÉ !', 'var(--bad)', above);
+  else if (ex.end === 'perte') floatText('PERTE', 'var(--bad)', above);
+  else if (ex.end === 'violation') floatText('24 S', 'var(--bad)', { x: 200, y: 160 });
+  else if (ex.hesitation) floatText('TROP TARD', 'var(--bad)', above);
+  else if (ex.success && SUCCESS_FLOAT[entry.action]) floatText(SUCCESS_FLOAT[entry.action], 'var(--volt)', above);
+  if (ex.end === 'contre' || ex.end === 'perte' || ex.hesitation) restartAnim($('#courtCard'), 'shake');
+  haptic(isPositiveResult(entry) ? 18 : [35, 40, 35]);
+}
+
+/* ---------- Tableau d'affichage, fiche défenseur, puces de lecture ---------- */
+/** Où la possession a commencé. */
+const startOf = s => (s.history.length ? s.history[0].before.zone : s.zone);
+function renderHud(s, verdict = false, reveal = false) {
+  $('#clockNum').textContent = s.clock;
+  $('#clockBar').style.width = `${(100 * s.clock / 24).toFixed(1)}%`;
+  const clock = $('#clock');
+  clock.classList.toggle('warn', s.clock <= 8 && s.clock > 4);
+  clock.classList.toggle('danger', s.clock <= 4);
+  clock.setAttribute('aria-label', `Chrono : ${s.clock} secondes`);
+  $('#pips').innerHTML = Array.from({ length: GAME_CONFIG.maxDecisions }, (_, i) => `<i class="pip ${i < s.decisions ? 'used' : ''}"></i>`).join('');
+  const side = s.wing === 'gauche' ? 'gauche' : 'droit';
+  $('#hudTitle').textContent = startOf(s) === 'tete' ? `Écran côté ${side}` : startOf(s) === 'ps' ? `Tu poses l’écran, côté ${side}` : startOf(s) === 'sb' ? `Sortie d’écran, côté ${side}` : startOf(s) === 'poste' ? `Poste bas ${side}` : `Aile ${s.wing}`;
+  const n = verdict ? s.decisions : Math.min(s.decisions + 1, GAME_CONFIG.maxDecisions);
+  if (s.titre) $('#hudTitle').textContent = s.titre;
+  $('#hudSub').textContent = `${s.match ? 'Match' : `Poss. ${ui.session.possessions + 1}`} · décision ${n}/${GAME_CONFIG.maxDecisions} · ${{ aile: 'à l’aile', poste: s.depth === 'pres' ? 'poste bas, tout près' : 'poste bas', raquette: 'raquette', ps: 'après ton écran', reb: 'rebond', sb: 'sans ballon', recep: 'réception', route: 'route coupée', coupe: 'pas servie, ballon chez la meneuse', tete: 'tête de raquette', pnr: 'sortie d’écran' }[s.zone]}`;
+  const score = s.match ? String(window.Match.us() + (reveal && s.over ? s.points : 0)) : String(ui.session.points + (reveal && s.over && !s.recorded ? s.points : 0));
+  const el = $('#hudScore');
+  if (el.textContent !== score) { el.textContent = score; if (reveal) restartAnim(el, 'bump'); }
+  const st = $('#streak'), streak = ui.session.streak || 0;
+  if (streak >= 2) {
+    const txt = `${icon('flame')}SÉRIE ×${streak}`;
+    if (st.innerHTML !== txt) { st.innerHTML = txt; st.hidden = false; restartAnim(st, 'streak'); }
+  } else st.hidden = true;
+  const cf = $('#conf'), c = s.confiance || 0;
+  cf.hidden = c === 0;
+  if (c) { cf.className = `conf ${c > 0 ? 'up' : 'down'}`; cf.textContent = `${c > 0 ? 'confiance' : 'doute'} ${c > 0 ? '+' : '−'}${pct(Math.abs(c) * GAME_CONFIG.confianceParCran)} %`; cf.title = 'Effet de tes derniers tirs sur tes prochains tirs'; }
+}
+
+const segs = v => { const n = Math.round(v * 10); return `<span class="segs" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? (n >= 8 ? 'on hi' : 'on') : ''}"></i>`).join('')}</span>`; };
+/** Duel de taille en mots : qui dépasse qui, et de combien. */
+function duelText(o) {
+  const e = ecartCm(o);
+  if (e === 0) return 'même gabarit que toi';
+  return e > 0 ? `il te dépasse de ${cm(e)}` : `tu le dépasses de ${cm(e)}`;
+}
+const duelClass = o => (isTall(o) ? 'tall' : isShort(o) ? 'short' : '');
+function renderDefCard(s) {
+  const d = s.def;
+  const attrs = [['morde', 'Mord aux feintes'], ['jambes', 'Jambes'], ['longueur', 'Gêne de taille'], ['anticipation', 'Anticipation']];
+  if (startOf(s) === 'poste') attrs.splice(1, 1, ['force', `Force (toi : ${pct(PLAYER_STATS.force)})`]);
+  $('#defCard').innerHTML = `<div class="who"><span class="eyebrow">Défenseur</span><b>${d.nom}</b><span>${d.mini ? 'Plus petite et moins forte : profite de ta taille.' : DEFENDER_PROFILES[d.profile].description}</span>
+      <span class="size">${metres(d.taille)}, envergure ${metres(d.envergure)}</span><span class="duel ${duelClass(d)}">${duelText(d)}</span></div>
+    <div class="attrs">${attrs.map(([k, l]) => `<div class="attr"><span>${l}</span><span class="v">${pct(d[k])}</span>${segs(d[k])}</div>`).join('')}</div>`;
+}
+
+/** Habitude de la défense sur écran, en mots. */
+function coverTrend(d) {
+  const [id, w] = Object.entries(d.couverture).sort((a, b) => b[1] - a[1])[0];
+  return `${COUVERTURES[id].label} ${w >= 0.6 ? 'presque toujours' : 'le plus souvent'} (${pct(w)} %), ton défenseur ${d.dessous >= 0.45 ? 'passe souvent dessous' : 'passe plutôt dessus'}`;
+}
+function renderChips(s) {
+  const d = s.def, chips = [];
+  chips.push({ k: 'Défenseur', v: `${s.zone === 'raquette' && d.posture === 'desequilibre' ? 'battu, dans ton dos' : s.zone === 'route' ? ROUTES[s.read].label : s.zone === 'coupe' ? COUPES[s.read].label : s.zone === 'reb' ? BLOCAGES[s.box].label : s.zone === 'ps' ? POSES[s.read].label : s.zone === 'sb' ? SUIVIS[s.read].label : s.zone === 'recep' ? RETOURS[s.open].label : s.zone === 'pnr' ? CHEMINS[s.chase] : postureOf(s).label.toLowerCase()} (${d.nom.toLowerCase()})` });
+  if (isTall(d) || isShort(d)) chips.push({ k: 'Taille', v: duelText(d), c: isTall(d) ? 'warm' : 'cool' });
+  if (s.zone === 'aile') {
+    let porte = 'aucune, il est de face';
+    if (d.shade !== 'neutre') porte = d.posture === 'desequilibre' ? `il penche côté main ${handOf(d.shade)}`
+      : `fermée côté main ${handOf(d.shade)} (${sideToDirection(s.wing, d.shade) === 'milieu' ? 'milieu' : 'fond'})`;
+    chips.push({ k: 'Porte', v: porte, c: d.shade !== 'neutre' && d.posture !== 'desequilibre' ? 'warm' : '' });
+  } else if (s.zone === 'reb') {
+    chips.push({ k: 'Ballon', v: 'en l’air, personne ne l’a', c: 'hot' });
+    chips.push({ k: 'Toi', v: s.loin ? 'assez loin du cercle' : 'près du cercle' });
+  } else if (s.zone === 'ps') {
+    chips.push({ k: 'Ballon', v: 'chez la meneuse, elle sort de ton écran' });
+    chips.push({ k: 'Ton 3 points', v: `${pct(PLAYER_STATS.reussite.troisPoints)} % sans défenseuse` });
+  } else if (s.zone === 'route') {
+    chips.push({ k: 'Toi', v: 'arrêtée à mi-chemin, à 2 points' });
+    if (leadRoute(s)) chips.push({ k: 'Ta pivot', v: s.from === 'tete' ? 'elle était à l’écran, elle part au cercle' : 'elle roule vers le cercle', c: 'cool' });
+  } else if (s.zone === 'coupe') {
+    chips.push({ k: 'Ballon', v: 'chez la meneuse, elle cherche une passe' });
+    chips.push({ k: 'Toi', v: s.spot === 'pres' ? 'près du cercle, sans ballon' : 'à l’extérieur, sans ballon' });
+  } else if (s.zone === 'sb') {
+    chips.push({ k: 'Ballon', v: 'chez la meneuse, elle attend ta course' });
+    chips.push({ k: 'Écran', v: `posé par la 4, côté ${s.wing === 'gauche' ? 'gauche' : 'droit'}` });
+  } else if (s.zone === 'recep') {
+    chips.push({ k: 'Tu reçois', v: s.spot === 'coin' ? 'dans le coin, derrière la ligne à 3 points' : 'à l’aile, derrière la ligne à 3 points' });
+  } else if (s.zone === 'tete') {
+    chips.push({ k: 'Écran', v: `côté ${s.wing === 'gauche' ? 'gauche' : 'droit'} (main ${s.wing}${s.wing === PLAYER_STATS.mainForte ? '' : ', ta main faible'})` });
+    chips.push({ k: 'Il anticipe', v: d.lean === 'triche' ? 'oui, il triche vers l’écran' : 'non, il est de face', c: d.lean === 'triche' ? 'cool' : '' });
+    chips.push({ k: 'La grande', v: coverTrend(d) });
+  } else if (s.zone === 'pnr') {
+    chips.push({ k: 'La grande', v: COUVERTURES[s.cover].label, c: s.cover === 'sortie' || s.cover === 'trappe' ? 'hot' : 'cool' });
+  } else if (s.zone === 'poste') {
+    const shut = shadeDir(s);
+    chips.push({ k: 'Épaule', v: !shut ? 'il est bien de face' : shut === 'milieu' ? 'il ferme le milieu, ligne de fond ouverte' : 'il ferme la ligne de fond, milieu ouvert', c: shut ? 'cool' : '' });
+    chips.push({ k: 'Prise à deux', v: ['personne', 'elle arrive', 'en place !'][s.help], c: ['cool', 'warm', 'hot'][s.help] });
+    chips.push({ k: 'Distance', v: s.depth === 'pres' ? 'tout près du cercle' : 'au bloc, encore un peu loin' });
+  } else {
+    chips.push({ k: 'Aide', v: ['aucune', 'en approche', 'en place !'][s.help] + (s.help ? `, elle quitte ${parNom(s, s.par)}` : ''), c: ['cool', 'warm', 'hot'][s.help] });
+  }
+  if (s.zone === 'aile' || s.zone === 'raquette' || s.zone === 'route') chips.push({ k: 'Ballon', v: `main ${handOf(s.ballSide)}${s.ballSide === 'faible' ? ' (faible)' : ''}` });
+  if (!['tete', 'pnr', 'sb', 'recep', 'ps', 'reb', 'coupe'].includes(s.zone)) chips.push({ k: 'Dribble', v: { dispo: 'disponible', encours: 'en cours', mort: 'arrêté' }[s.dribble], c: s.dribble === 'mort' ? 'hot' : '' });
+  if (ZONES_PIEDS.includes(s.zone)) chips.splice(1, 0, { k: 'Ses pieds', v: footSide(d) ? `${piedText(d)}, devant ta ${footSide(d)}` : 'au même niveau', c: footSide(d) ? 'cool' : '' });
+  if (ZONES_PIEDS.includes(s.zone)) { const l = PLACES.filter(k => s.off && s.off[k] && s.off[k].m === 'aide' && chanceAide(s, k) >= 0.25).sort((x, y) => chanceAide(s, y) - chanceAide(s, x)); chips.push({ k: 'En aide', v: l.length ? `${l.slice(0, 2).map(k => `celle de ${parNom(s, k)}`).join(' et ')}${l.length > 2 ? `, puis ${l.length - 2} autre${l.length > 3 ? 's' : ''}` : ''}` : 'personne', c: l.length ? 'warm' : 'cool' }); }
+  if (s.deny && Object.values(s.deny).some(Boolean) && !['sb', 'ps', 'reb', 'coupe'].includes(s.zone)) { const n = ['meneuse', 'aile', 'extra'].filter(k => s.deny[k]).map(k => parNom(s, k)); if (n.length) chips.push({ k: 'Ligne de passe', v: `coupée vers ${n.join(' et ')}`, c: 'warm' }); }
+  if (!ui.beginner && LECTURE_DESSIN.includes(s.zone)) for (let i = chips.length - 1; i >= 0; i--) if (['Défenseur', 'Ses pieds', 'Porte', 'Il anticipe', 'Épaule', 'Ligne de passe', 'En aide'].includes(chips[i].k)) chips.splice(i, 1);   // mode expert : on lit le dessin
+  $('#chips').innerHTML = chipsHTML(chips, s);
+}
+
+/** Les indices, rangés en trois groupes. Sans les détails, seuls ceux qui servent à décider restent. */
+const CHIP_AUTRES = ['En aide', 'Ligne de passe', 'Aide', 'Écran', 'La grande', 'Prise à deux', 'Ta pivot'], CHIP_TOI = ['Toi', 'Tu reçois', 'Ballon', 'Dribble', 'Distance', 'Ton 3 points'];
+const chipUtile = (c, s) => !(['Taille', 'Ballon', 'Toi', 'Tu reçois', 'Distance', 'Ton 3 points', 'Écran'].includes(c.k) && c.c !== 'hot') && !(c.k === 'Dribble' && s.dribble !== 'mort') && !(c.k === 'Porte' && !c.c && s.def.posture !== 'desequilibre') && !(c.k === 'Il anticipe' && !c.c) && !(c.k === 'La grande' && s.zone === 'tete') && !(c.k === 'Prise à deux' && !s.help);
+function chipsHTML(chips, s) {
+  const groups = [['Ton défenseur', c => !CHIP_AUTRES.includes(c.k) && !CHIP_TOI.includes(c.k)], ['Les autres', c => CHIP_AUTRES.includes(c.k)], ['Toi', c => CHIP_TOI.includes(c.k)]];
+  const html = groups.map(([t, f]) => { const l = chips.filter(f); if (!l.length) return ''; const main = l.some(c => chipUtile(c, s)); return `<div class="c-group${main ? '' : ' det'}"><span class="c-t">${t}</span><div>${l.map(c => `<span class="chip ${c.c || ''}${chipUtile(c, s) ? '' : ' det'}"><span class="k">${c.k === 'Défenseur' ? 'Position' : c.k}</span><b>${c.v}</b></span>`).join('')}</div></div>`; }).join('');
+  return html + (chips.some(c => chipUtile(c, s)) ? '' : '<p class="small muted c-none">Lis le terrain : ses pieds, sa distance, et les autres défenseuses.</p>');
+}
+/** Détails : tout le texte, ou l'essentiel. Le choix est gardé. */
+const detLabel = () => (store.get('tm_details', false) === true ? 'Masquer les détails' : 'Afficher les détails');
+const detBtn = () => `<button class="link js-det" data-cmd="details">${detLabel()}</button>`;
+function applyDetails() {
+  const on = store.get('tm_details', false) === true; document.body.classList.toggle('sobre', !on);
+  $$('.js-det').forEach(b => { b.textContent = detLabel(); b.setAttribute('aria-pressed', String(on)); });
+}
+function renderPrompt(s, verdict = false) {
+  $('#screenGame .col-panel').classList.toggle('verdict', verdict); applyDetails();
+  let where = 'Triple menace à l’aile';
+  if (s.zone === 'aile' && s.dribble === 'encours') where = 'En dribble à l’aile';
+  if (s.zone === 'aile' && s.dribble === 'mort') where = 'Dribble arrêté à l’aile';
+  if (s.zone === 'reb') where = 'Tir manqué · lis ton défenseur avant d’aller au rebond';
+  if (s.zone === 'ps') where = 'Ton écran est posé · lis ta défenseuse';
+  if (s.zone === 'route') where = 'Route coupée · adapte-toi d’ici';
+  if (s.zone === 'coupe') where = 'Pas servie · continue de jouer sans ballon';
+  if (s.zone === 'sb') where = 'Sans ballon · lis ton défenseur sur l’écran';
+  if (s.zone === 'recep') where = 'Réception · lis son retour';
+  if (s.zone === 'tete') where = 'Tête de raquette · un écran arrive';
+  if (s.zone === 'pnr') where = 'Sortie d’écran · lis la couverture';
+  if (s.zone === 'poste') where = s.help > 0 ? 'Poste bas · la prise à deux arrive' : s.dribble === 'mort' ? 'Dribble arrêté au poste bas' : 'Dos au panier, poste bas';
+  if (s.zone === 'raquette') where = s.help > 0 ? 'Dans la raquette · l’aide arrive' : 'Dans la raquette';
+  let alert = '';
+  if (!verdict && s.clock <= 4) alert = `<span class="alert">${icon('clock')}Dernière décision</span>`;
+  else if (!verdict && s.clock <= 8) alert = `<span class="alert warn">${icon('clock')}Le chrono presse</span>`;
+  // Mode expert : le compte à rebours sert de titre (gain de place pour voir terrain + actions d'un coup)
+  if (!verdict && !ui.beginner) {
+    $('#prompt').innerHTML = '';
+    $('#dtLabel').innerHTML = s.clock <= 4 ? `<span class="dl bad">${icon('clock')}Dernière décision : finis !</span>`
+      : s.clock <= 8 ? `<span class="dl warn">${icon('clock')}Le chrono presse</span>` : 'Que fais-tu ?';
+    return;
+  }
+  $('#prompt').innerHTML = verdict
+    ? `<div><span class="eyebrow">Décision ${s.decisions}/${GAME_CONFIG.maxDecisions}</span><h3>Le verdict</h3></div>`
+    : `<div><span class="eyebrow">${where}</span><h3>Que fais-tu ?</h3></div>${alert}`;
+}
+
+const ACTION_KEYS = '1234567890';
+function renderActions(s) {
+  const ids = availableActions(s);
+  let i = 0;
+  $('#actions').innerHTML = Object.entries(FAMILLES).map(([fam, name]) => {
+    const group = shuffle(ids.filter(id => MOVES[id].famille === fam));   // ordre mélangé dans chaque famille
+    if (!group.length) return '';
+    return `<div class="act-row"><div class="act-fam">${name}</div><div class="act-btns">` + group.map(id => {
+      const A = MOVES[id], k = ACTION_KEYS[i++] || '';
+      return `<button class="action" data-action="${id}"${k ? ` aria-keyshortcuts="${k}"` : ''}><span class="ah">${icon(id)}<span class="lbl">${A.label}</span>${k ? `<span class="key" aria-hidden="true">${k}</span>` : ''}</span><span class="sub">${A.sub[s.zone] || A.sub.aile || ''}</span>${niveau(id) === 1 ? '<span class="learn">en apprentissage</span>' : ''}<span class="tip">${A.tip[s.zone] || A.tip.aile || Object.values(A.tip)[0]}</span></button>`;
+    }).join('') + '</div></div>';
+  }).join('');
+}
+
+/** Affiche une nouvelle étape de décision. */
+function renderDecisionStep(instant = false) {
+  const s = ui.possession;
+  mesurer(s);
+  renderHud(s); renderCourt(s, null, instant); renderDefCard(s); renderChips(s); renderPrompt(s); renderActions(s);
+  $('#actions').hidden = false;
+  $('#feedback').hidden = true; $('#feedback').innerHTML = '';
+  $('#continueRow').hidden = true;
+  ui.busy = false;
+  applyNames($('#chips')); applyNames($('#actions'));
+  Film.prepare(s, instant);
+  startDecisionTimer();          // avant le cadrage : la barre prend de la place
+  scrollToDecision(instant);
+}
+/** Sur téléphone : en mode débutant on remonte en haut ; en mode expert on cadre le terrain ET les actions,
+    pour que le compte à rebours ne se perde pas à faire défiler la page. */
+function scrollToDecision(instant) {
+  if (!window.matchMedia('(max-width: 899px)').matches) return;
+  if (ui.beginner) { if (!instant) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const r = $('#actions').getBoundingClientRect();
+  window.scrollTo({ top: Math.max(0, window.scrollY + r.bottom - window.innerHeight + 8), behavior: instant ? 'auto' : 'smooth' });
+}
+
+/* ---------- Compte à rebours de décision (mode expert) ---------- */
+const dt = { on: false, raf: 0, total: 0, left: 0, grace: 0, last: 0 };
+function stopDecisionTimer() {
+  dt.on = false;
+  cancelAnimationFrame(dt.raf);
+  if (IS_BROWSER && $('#dtimer')) $('#dtimer').hidden = true;
+}
+function startDecisionTimer() {
+  stopDecisionTimer();
+  const s = ui.possession;
+  if (ui.beginner || !s || s.over || $('#actions').hidden) return;
+  dt.total = dt.left = decisionTime(s, ui.settings.rythme) * 1000;
+  dt.grace = 600;                       // le temps que le terrain finisse de s'animer
+  dt.last = performance.now();
+  dt.on = true;
+  $('#dtimer').hidden = false;
+  drawDecisionTimer();
+  dt.raf = requestAnimationFrame(tickDecisionTimer);
+}
+function tickDecisionTimer(now) {
+  if (!dt.on) return;
+  const step = Math.min(100, Math.max(0, now - dt.last));
+  dt.last = now;
+  const paused = !$('#modal').hidden || document.hidden;   // pause pendant l'aide, le glossaire, le cours
+  if (!paused) { if (dt.grace > 0) dt.grace -= step; else dt.left -= step; }
+  drawDecisionTimer();
+  if (dt.left <= 0) { dt.on = false; onTimeout(); return; }
+  dt.raf = requestAnimationFrame(tickDecisionTimer);
+}
+function drawDecisionTimer() {
+  const left = Math.max(0, dt.left);
+  $('#dtNum').textContent = Math.ceil(left / 1000);
+  $('#dtBar').style.width = `${(100 * left / dt.total).toFixed(1)}%`;
+  $('#dtimer').classList.toggle('low', left <= 2000);
+}
+function onTimeout() {
+  const s = ui.possession;
+  if (ui.busy || !s || s.over || $('#actions').hidden) return;
+  ui.busy = true;
+  $$('.action').forEach(b => { b.disabled = true; });
+  $('#dtimer').hidden = true;
+  const snap = Film.snapshot(s);
+  resolveEntry(playHesitation(s), snap);
+}
+
+/* ---------- Choix d'une action : A (décision) puis B (exécution) ---------- */
+function onAction(id) {
+  const s = ui.possession;
+  if (ui.busy || !s || s.over) return;
+  ui.busy = true;
+  stopDecisionTimer();
+  $$('.action').forEach(b => { b.disabled = true; });
+  const snap = Film.snapshot(s);
+  resolveEntry(playDecision(s, id), snap);
+}
+/** Affiche le verdict d'une décision (ou d'une hésitation) : A tout de suite, B quand l'action a été jouée sur le terrain. */
+function resolveEntry(entry, snap) {
+  const s = ui.possession;
+  const S = ui.session;                       // série de bonnes décisions (affichage seulement)
+  if (entry.evaluation.quality === 'bon') { S.streak = (S.streak || 0) + 1; S.bestStreak = Math.max(S.bestStreak || 0, S.streak); }
+  else S.streak = 0;
+  renderHud(s, true, false);
+  renderPrompt(s, true);
+  renderFeedbackA(entry);
+  Film.playAttack(snap, entry, s, () => {
+    if (ui.possession !== s) return;
+    if (!s.over) { renderCourt(s, null, true); renderChips(s); }   // le terrain montre déjà la nouvelle situation
+    if (entry.exec.end === 'violation') restartAnim($('#clock'), 'buzz');
+    renderFeedbackB(entry); courtReaction(entry);
+  });
+}
+
+function renderFeedbackA(entry) {
+  const ev = entry.evaluation, q = ev.quality, label = actionLabel(entry.action), late = entry.action === HESITATION;
+  let extra = '';
+  if (q !== 'bon') {
+    const others = ev.goodOptions.filter(o => o !== ev.best).map(o => ACTIONS[o].label);
+    extra = `<div class="best">${icon('arrow')}<span>Meilleure option : <b>${ACTIONS[ev.best].label}</b>${others.length ? ` <span class="muted">· aussi bon : ${others.join(', ')}</span>` : ''}</span></div>`;
+  } else if (ev.goodOptions.length > 1) {
+    extra = `<div class="best">${icon('arrow')}<span>Autre bon choix possible : ${ev.goodOptions.filter(o => o !== entry.action).map(o => ACTIONS[o].label).join(', ')}</span></div>`;
+  }
+  if (ev.ev && entry.action in ev.ev) extra += `<p class="ev det">Points attendus avec ton personnage : <b>${points(ev.ev[entry.action])}</b>${q !== 'bon' ? ` (meilleure option : <b>${points(ev.ev[ev.best])}</b>)` : ''}</p>`;
+  applyNames($('#chips'));
+  $('#actions').hidden = true;
+  const fb = $('#feedback');
+  fb.hidden = false;
+  fb.innerHTML = `<div class="fb q-${q}"><div class="z-head"><div class="step"><i>A</i>Ton choix</div>${detBtn()}</div>
+      <div class="stamp v-${q}">${icon(late ? 'clock' : QUALITY_ICON[q])}${late ? 'Trop tard' : QUALITY_LABEL[q]}</div><p>${late ? '' : `<b>${label}.</b> `}${ev.reason}</p>${extra}</div>
+    <div class="fb" id="fbB"><div class="step"><i>B</i>Ce qui se passe</div><div class="rolling"><span class="ball"></span>Regarde le terrain : l’action se joue…</div></div>`;
+  applyNames(fb); applyDetails();
+  if (!window.matchMedia('(min-width: 900px)').matches) $('#courtCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resultTitle(entry) {
+  const ex = entry.exec;
+  if (ex.rebound) return 'Tir manqué : rebond à jouer';
+  if (entry.action === 'replier') return 'Repli réussi';
+  if (!ex.end) return ex.hesitation ? 'La défense se replace' : (ex.success ? 'Réussi' : 'Raté');
+  if (ex.end === 'panier') return `Panier ! +${ex.points}`;
+  return { rate: 'Tir manqué', contre: 'Contré', perte: 'Balle perdue', violation: 'Violation 24 s' }[ex.end];
+}
+const meter = (label, prob) => `<div class="prob"><div class="row"><span>${label}</span><b>${pct(prob)} %</b></div><div class="meter"><i data-w="${pct(prob)}%"></i></div></div>`;
+
+function renderFeedbackB(entry) {
+  const ex = entry.exec, ok = isPositiveResult(entry), s = ui.possession;
+  const box = $('#fbB');
+  if (!box) return;
+  const c = s.confiance || 0;
+  const confNote = ex.shot && ex.shot.by === 'joueuse' && c
+    ? `<p class="muted small">Ta ${c > 0 ? 'confiance' : 'baisse de confiance'} compte dans ce pourcentage (${c > 0 ? '+' : '−'}${pct(Math.abs(c) * GAME_CONFIG.confianceParCran)} %).</p>` : '';
+  box.innerHTML = `<div class="step"><i>B</i>${ex.hesitation ? 'La conséquence' : 'Ce qui se passe'}</div>
+    <div class="result ${ok ? 'ok' : 'ko'}">${icon(ok ? 'check' : 'nope')}${resultTitle(entry)}</div><p>${ex.text}${ex.assist ? ' <b>Passe décisive.</b>' : ''}</p>
+    <div class="det">${ex.prob > 0 ? meter(ex.probLabel, ex.prob) : ''}${ex.secondary ? meter(ex.secondary.label, ex.secondary.prob) : ''}${confNote}</div>`;
+  void box.offsetWidth;
+  requestAnimationFrame(() => box.querySelectorAll('.meter i').forEach(i => { i.style.width = i.dataset.w; }));
+  const line = pickRandom(ex.hesitation ? COACH_LINES.hesitation : COACH_LINES[entry.evaluation.quality][ok ? 'ok' : 'ko']);
+  $('#feedback').insertAdjacentHTML('beforeend', `<div class="coach-line det"><div class="avatar">${icon('whistle')}</div><div><div class="who">Le coach</div><p>${line}</p></div></div>`);
+  $('#feedback').insertAdjacentHTML('beforeend', Film.recapHTML() + Film.attackOptions(entry));
+  applyNames($('#feedback'));
+  $('#btnContinue').innerHTML = s.over ? `${s.match ? 'Continuer le match' : 'Voir le débrief'} ${icon('arrow')}` : `Décision suivante ${icon('arrow')}`;
+  $('#continueRow').hidden = false;
+  renderHud(s, true, true);
+  ui.busy = false;
+}
+
+/* ---------- Enchaînement, débrief ---------- */
+/** Onglets principaux, sur chaque écran d'accueil. */
+const modeNav = cur => `<nav class="sx-modes three" aria-label="Mode">${[['match', 'data-match="open"', 'Match'], ['sys', 'data-sys="open"', 'Systèmes'], ['att', 'data-cmd="home"', 'Attaque']].map(([k, a, l]) => `<button ${k === cur ? 'aria-current="page"' : a}>${l}</button>`).join('')}</nav>`;
+function showScreen(id) {
+  if (window.Vue3D && !['screenSystems', 'screenGame', 'screenMatch', 'screenDefense'].includes(id)) window.Vue3D.leave();   // le grand écran reste d'un duel à l'autre, pas dans les menus
+  // Un seul tableau de système à la fois dans la page
+  if (id !== 'screenMatch') { if (window.Match) window.Match.leave(); $('#matchRoot').innerHTML = ''; }
+  if (id !== 'screenSystems') $('#sysRoot').innerHTML = '';
+  $$('.screen').forEach(sc => sc.classList.toggle('active', sc.id === id));
+  window.scrollTo({ top: 0 });
+  if (window.Vue3D) window.Vue3D.touch();
+}
+function startPossession() {
+  clearTimers();
+  stopDecisionTimer();
+  ui.possession = newPossession({ ...ui.settings, confiance: ui.session.confiance || 0 });
+  showScreen('screenGame');
+  renderDecisionStep(true);
+}
+function onContinue() {
+  const s = ui.possession;
+  if (ui.busy || !s) return;
+  if (s.over && s.onEnd) { const cb = s.onEnd; s.onEnd = null; cb(s); return; }   // possession d'un match
+  if (s.over) {
+    recordPossession(ui.session, s);
+    store.set('tm_session', ui.session);
+    renderDebrief(s);
+    showScreen('screenDebrief');
+  } else renderDecisionStep(false);
+}
+
+function situationText(b) {
+  if (b.zone === 'reb') return `Rebond · ton défenseur ${BLOCAGES[b.box].label}`;
+  if (b.zone === 'route') return `Route coupée · défenseur ${ROUTES[b.read].label}`;
+  if (b.zone === 'coupe') return `Pas servie, ${b.spot === 'pres' ? 'près du cercle' : 'à l’extérieur'} · ta défenseuse ${COUPES[b.read].label}`;
+  if (b.zone === 'ps') return `Écran posé · ta défenseuse ${POSES[b.read].label}`;
+  if (b.zone === 'sb') return `Sans ballon · ton défenseur ${SUIVIS[b.read].label}`;
+  if (b.zone === 'recep') return `Réception ${b.spot === 'coin' ? 'dans le coin' : 'à l’aile'} · ton défenseur : ${RETOURS[b.open].label}`;
+  if (b.zone === 'tete') return `Tête de raquette · défenseur ${POSTURES[b.posture].label.toLowerCase()}${b.lean === 'triche' ? ' · il triche vers l’écran' : ''}`;
+  if (b.zone === 'pnr') return `Sortie d’écran · la grande ${COUVERTURES[b.cover].label} · ton défenseur ${b.chase === 'dessous' ? 'passe dessous' : 'passe dessus'}`;
+  if (b.zone === 'poste') {
+    const shut = b.shade === 'neutre' ? null : sideToDirection(b.wing, b.shade);
+    return `Poste bas${b.depth === 'pres' ? ', tout près' : ''} · défenseur ${POSTURES_POSTE[b.posture].label.toLowerCase()}${shut ? ` · ferme ${shut === 'milieu' ? 'le milieu' : 'la ligne de fond'}` : ''} · prise à deux ${['absente', 'en approche', 'en place'][b.help]}${b.dribble === 'mort' ? ' · dribble arrêté' : ''}`;
+  }
+  let t = `${b.zone === 'aile' ? 'Aile' : 'Raquette'} · défenseur ${b.zone === 'raquette' && b.posture === 'desequilibre' ? 'battu' : POSTURES[b.posture].label.toLowerCase()}`;
+  if (b.zone === 'aile' && b.shade !== 'neutre' && b.posture !== 'feinte') t += b.posture === 'desequilibre' ? ` (penche côté main ${handOf(b.shade)})` : ` · porte fermée main ${handOf(b.shade)}`;
+  if (b.zone === 'raquette') t += ` · aide ${['absente', 'en approche', 'en place'][b.help]}${b.help ? ` (elle quitte ${PAR_NOM[b.par] || PAR_NOM.interieure})` : ''}`;
+  if (b.dribble === 'mort') t += ' · dribble arrêté';
+  return t;
+}
+
+function possessionVerdict(s) {
+  const H = s.history;
+  const goods = H.filter(h => h.evaluation.quality === 'bon').length;
+  const bads = H.filter(h => h.evaluation.quality === 'mauvais').length;
+  const goodMiss = H.some(h => h.evaluation.quality === 'bon' && !isPositiveResult(h));
+  const lucky = H.some(h => h.evaluation.quality === 'mauvais' && isPositiveResult(h));
+  if (goods === H.length) return s.outcome === 'panier'
+    ? 'Possession modèle : chaque lecture était juste et tu as conclu. Voilà le standard.'
+    : 'Toutes tes décisions étaient bonnes. Le résultat n’a pas suivi, mais c’est exactement ce qu’on veut voir : continue, le panier viendra.';
+  if (lucky && s.outcome === 'panier') return 'Les points sont là, mais certaines décisions étaient risquées : contre une meilleure défense, elles seront punies. Relis le film.';
+  if (H.some(h => h.action === HESITATION)) return 'Tu as hésité : la défense a eu le temps de se replacer. Prépare ta lecture pendant que le ballon arrive, puis décide.';
+  if (s.outcome === 'violation') return 'Le chrono a gagné : sous 8 secondes, chaque action doit mener à un tir ou une passe.';
+  if (goodMiss) return 'Tu as eu de bonnes lectures qui n’ont pas abouti : garde-les. Corrige surtout les choix moyens et mauvais.';
+  if (bads >= 2) return 'Plusieurs lectures à revoir. Avant de choisir, regarde le défenseur : distance, appuis, porte fermée, aide.';
+  return 'Possession correcte. Repère dans le film la décision qui pouvait être meilleure.';
+}
+
+function renderDebrief(s) {
+  const o = OUTCOMES[s.outcome], H = s.history;
+  const goods = H.filter(h => h.evaluation.quality === 'bon').length;
+  const assist = H.some(h => h.exec.assist);
+  const items = H.map((h, i) => {
+    const ev = h.evaluation, ok = isPositiveResult(h), q = ev.quality;
+    const res = h.exec.end || h.exec.rebound ? resultTitle(h) : (h.exec.success ? 'Réussi' : 'Raté');
+    return `<li class="tl ${q}"><span class="n">${String(i + 1).padStart(2, '0')}</span>
+      <div class="head"><span class="t">${h.before.clock} s</span>${situationText(h.before)}</div>
+      <div class="line"><span class="act">${actionLabel(h.action)}</span><span class="badge v-${q}">${h.action === HESITATION ? 'Trop tard' : QUALITY_LABEL[q]}</span>
+        <span class="res ${ok ? 'ok' : 'ko'}">→ ${res}${h.exec.prob > 0 ? ` (${pct(h.exec.prob)} %)` : ''}</span></div>
+      <p class="why">${ev.reason}</p>
+      ${q !== 'bon' ? `<span class="better">${icon('arrow')}Mieux : ${ACTIONS[ev.best].label}</span>` : ''}</li>`;
+  }).join('');
+  $('#debrief').innerHTML = `<div class="outcome ${s.outcome}">
+      <span class="eyebrow">Fin de la possession ${ui.session.possessions}</span>
+      <h2>${o.label}</h2>
+      <div class="pts"><b>${s.points ? `+${s.points} pts` : '0 pt'}</b>${assist ? '<span class="pill orange">Passe décisive</span>' : ''}<span class="pill">${s.def.nom} · ${metres(s.def.taille)}</span><span class="pill">${startOf(s) === 'ps' ? 'Poseuse d’écran' : startOf(s) === 'sb' ? `Sortie d’écran, côté ${s.wing === 'gauche' ? 'gauche' : 'droit'}` : startOf(s) === 'tete' ? `Écran côté ${s.wing === 'gauche' ? 'gauche' : 'droit'}` : startOf(s) === 'poste' ? `Poste bas ${s.wing === 'gauche' ? 'gauche' : 'droit'}` : `Aile ${s.wing}`}</span></div>
+      <div class="coach-line"><div class="avatar">${icon('whistle')}</div><div><div class="who">Le coach · ${goods}/${H.length} bonne${goods > 1 ? 's' : ''} décision${goods > 1 ? 's' : ''}</div><p>${possessionVerdict(s)}</p></div></div>
+    </div>
+    <div class="film-title"><h3><span class="slash"></span>Le film</h3><span class="pill">${H.length} décision${H.length > 1 ? 's' : ''}</span></div>
+    <ol class="timeline">${items}</ol>`;
+  applyNames($('#debrief'));
+}
+
+/* ---------- Fenêtre modale ---------- */
+function openModal(title, body, foot = '') {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = body;
+  $('#modalFoot').innerHTML = foot;
+  const wasHidden = $('#modal').hidden;
+  $('#modal').hidden = false;
+  document.body.classList.add('modal-open');
+  if (wasHidden) { $('#modalBody').scrollTop = 0; $('#modal .sheet header button').focus({ preventScroll: true }); }
+}
+function closeModal() {
+  if ($('#modal').hidden) return;
+  $('#modal').hidden = true;
+  document.body.classList.remove('modal-open');
+  const cb = ui.modalOnClose; ui.modalOnClose = null;
+  if (cb) cb();
+}
+
+/* Mini-cours interactif */
+function openCourse() {
+  ui.course.i = 0; ui.course.rendered = -1;
+  ui.modalOnClose = () => store.set('tm_course_seen', true);
+  renderCourse();
+}
+function renderCourse() {
+  const i = ui.course.i, slide = COURSE[i], last = i === COURSE.length - 1;
+  let body = `<div class="slide"><div class="slide-no"><b>${String(i + 1).padStart(2, '0')}</b><span>/ ${String(COURSE.length).padStart(2, '0')} · mini-cours</span></div>${slide.html}`;
+  if (slide.quiz) body += slide.quiz.map((q, qi) => {
+    const ans = ui.course.answers[qi];
+    const opts = q.opts.map((o, oi) => {
+      let cls = '';
+      if (ans !== undefined) cls = oi === q.a ? 'correct' : (oi === ans ? 'wrong' : '');
+      return `<button class="quiz-opt ${cls}" data-cmd="quiz" data-q="${qi}" data-o="${oi}" ${ans !== undefined ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+    const fb = ans !== undefined ? `<p class="quiz-fb ${ans === q.a ? 'ok' : 'ko'}">${ans === q.a ? '✓ Bien lu !' : '✗ Pas tout à fait.'} ${q.why}</p>` : '';
+    return `<div class="quiz"><p class="quiz-q">${qi + 1}. ${q.q}</p><div class="quiz-opts">${opts}</div>${fb}</div>`;
+  }).join('');
+  body += `</div><div class="dots">${COURSE.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`;
+  const foot = `<div class="btn-row">${i > 0 ? '<button class="btn ghost" data-cmd="course-prev">Retour</button>' : '<button class="btn ghost" data-cmd="close">Passer</button>'}
+    <button class="btn primary" data-cmd="${last ? 'close' : 'course-next'}">${last ? 'C’est parti !' : `Suivant ${icon('arrow')}`}</button></div>`;
+  const keep = ui.course.rendered === i ? $('#modalBody').scrollTop : 0;
+  openModal(slide.titre, body, foot);
+  $('#modalBody').scrollTop = keep;
+  ui.course.rendered = i;
+}
+
+function openGlossary() {
+  if (window.Glossaire) { window.Glossaire.open(); return; }
+  ui.modalOnClose = null;
+  openModal('Glossaire', `<dl class="gloss">${GLOSSARY.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`);
+}
+
+/* Aide situationnelle : l'analyse du coach sur la position actuelle */
+function coachQuestion(s) {
+  const d = s.def, p = d.posture;
+  if (s.clock <= GAME_CONFIG.secondsPerDecision) return 'Il ne reste qu’une décision : quelle action termine la possession ?';
+  if (s.dribble === 'mort' && s.zone === 'poste') return s.help > 0 ? 'Dribble arrêté et prise à deux : qui est seule dehors ?' : 'Dribble arrêté : ton pied de pivot peut encore jouer. Quel tir est le plus sûr ?';
+  if (s.dribble === 'mort') return s.zone === 'raquette' && p === 'feinte' ? 'Il a sauté : peux-tu passer sous lui avec un pas ?' : 'Dribble arrêté : entre tir et passe, qui est la plus libre, toi ou ta coéquipière ?';
+  if (s.zone === 'reb') return { oublie: 'Il regarde le ballon : qu’est-ce qui t’empêche d’y aller ?', cote: 'Vous êtes à égalité : comment toucher le ballon avant lui ?', bloquee: s.loin ? 'Il te bloque et tu es loin : le rebond vaut-il le risque ?' : 'Il te bloque : de quel côté peux-tu passer sans pousser ?' }[s.box];
+  if (s.zone === 'route') return { carre: 'Il est équilibré devant toi : comment le faire bouger, ou qui servir ?', emporte: 'Son élan l’emporte : que se passe-t-il si tu freines ou si tu changes de main ?', recule: 'Il recule vers le cercle : quel tir te laisse-t-il ?', battu: 'Il est déséquilibré : combien de temps la route reste-t-elle ouverte ?' }[s.read];
+  if (s.zone === 'coupe') return { devant: 'Elle est entre toi et le ballon : qu’y a-t-il dans son dos ?', derriere: 'Elle protège le cercle : où peux-tu montrer ta main ?', oubli: 'Elle regarde le ballon : où peux-tu aller avant qu’elle se retourne ?' }[s.read];
+  if (s.zone === 'ps') return { drop: poorShooter(d) ? 'Elle recule et te laisse dehors : est-ce vraiment ton tir ?' : 'Elle recule : quel espace te laisse-t-elle ?', sortie: 'Elle te tourne le dos : où vas-tu ?', trappe: 'Elles sont deux sur la meneuse : où peut-elle te voir ?', change: 'Une petite te défend : où es-tu plus forte qu’elle ?', avance: 'Elle est déjà sortie : as-tu besoin de finir ton écran ?' }[s.read];
+  if (s.zone === 'sb') return { bloque: 'Il est pris dans l’écran : quel est le chemin le plus court vers un tir ouvert ?', suit: 'Il est dans ton dos : qui protège le cercle ?', dessous: 'Il coupe sous l’écran : de quel côté n’est-il pas ?', devant: 'Il t’interdit de sortir : qu’a-t-il laissé derrière lui ?', change: 'La grande sort sur toi : où est l’espace avant qu’elle se place ?' }[s.read];
+  if (s.zone === 'recep') return { ouvert: poorShooter(d) ? 'Il te laisse seule : est-ce un tir que tu réussis souvent ?' : 'Tu es seule : qu’est-ce que tu attends ?', sprint: 'Il arrive en courant : peut-il encore freiner ?', controle: 'Il est revenu équilibré : as-tu encore un avantage ?' }[s.open];
+  if (s.zone === 'tete') return p === 'desequilibre' ? 'Il est battu : as-tu encore besoin de l’écran ?' : d.lean === 'triche' ? 'Il part déjà vers l’écran : quel côté a-t-il laissé ?' : p === 'retrait' ? 'Il te laisse de l’espace : tir, ou écran pour avoir mieux ?' : 'L’écran est prêt : que fait la grande d’habitude ?';
+  if (s.zone === 'pnr') return { drop: s.chase === 'dessous' ? 'La grande recule et ton défenseur passe dessous : qui te gêne pour tirer ?' : 'La grande recule et ton défenseur est derrière toi : quel espace as-tu devant ?', sortie: 'La grande est sortie sur toi : qui a-t-elle laissé dans son dos ?', trappe: 'Elles sont deux sur toi : où sont les trois autres contre quatre ?', change: 'Une grande te défend, une petite défend ta pivot : où est le plus gros avantage ?', battu: 'La grande est battue : qu’est-ce qui t’arrête ?' }[s.cover];
+  if (s.zone === 'poste') {
+    if (s.help > 0) return 'Une 2e défenseuse vient à toi : qui a-t-elle laissé seule dehors ?';
+    if (p === 'feinte') return 'Il est en l’air : par où passe ton pas ?';
+    if (p === 'retrait') return 'Tu ne sens pas de contact : as-tu le temps de te retourner, ou de prendre du terrain ?';
+    if (p === 'desequilibre') return 'Il n’est pas calé : combien de temps te laisse-t-il ?';
+    const shut = shadeDir(s);
+    if (shut) return `Il appuie côté ${shut === 'milieu' ? 'milieu' : 'ligne de fond'} : quelle épaule est ouverte ?`;
+    if (d.morde >= 0.6) return 'Il est de face et mord facilement : que se passe-t-il si tu montres le tir ?';
+    return PLAYER_STATS.force > d.force ? 'Il est de face et tu es plus forte : comment en profiter ?' : 'Il est de face et solide : comment le déplacer avant d’attaquer ?';
+  }
+  if (s.zone === 'raquette') {
+    if (s.help > 0) return 'Une 2e défenseuse vient vers toi : qui a-t-elle laissé seule ?';
+    if (p !== 'colle') return 'Ton défenseur est derrière toi et personne n’aide : qu’est-ce qui t’empêche d’aller au cercle ?';
+    if (isTall(d)) return `Il te dépasse de ${cm(ecartCm(d))} et s’est replacé : comment le faire décoller avant de finir ?`;
+    if (isShort(d)) return `Tu le dépasses de ${cm(ecartCm(d))} : peut-il vraiment gêner un tir pris au-dessus de lui ?`;
+    return 'Il s’est replacé, mais as-tu encore l’élan pour finir ?';
+  }
+  if (p === 'retrait') return poorShooter(d) ? `Il recule : est-ce un tir que tu réussis souvent (${pct(PLAYER_STATS.reussite.troisPoints)} % sans défenseur) ?` : 'Il recule : quelle arme te laisse-t-il ?';
+  if (p === 'feinte') return 'Il est relevé, bras en l’air : peut-il encore bouger ses pieds ?';
+  if (p === 'desequilibre') return d.shade === s.ballSide ? 'Il penche du côté de ton ballon : où est l’espace ?' : 'Il est déséquilibré : combien de temps va-t-il le rester ?';
+  if (d.shade !== 'neutre' && d.shade === s.ballSide) return 'Une porte est fermée devant ton ballon… et l’autre porte ?';
+  if (d.shade !== 'neutre') return 'Il ferme l’autre côté : ta route est-elle ouverte ?';
+  if (d.jambes >= 0.8) return 'Il est rapide et réactif : comment l’envoyer du mauvais côté avant d’attaquer ?';
+  if (d.morde >= 0.6) return 'Il mord facilement : que se passe-t-il si tu montres le tir ?';
+  return 'Il est collé, appuis serrés : peut-il reculer aussi vite que ton premier pas ?';
+}
+function situationalHelp(s) {
+  const d = s.def, rows = [], traits = [];
+  if (d.morde >= 0.6) traits.push('mord facilement aux feintes');
+  if (d.morde <= 0.3) traits.push('ne mord presque jamais');
+  if (d.jambes >= 0.8) traits.push('très rapide latéralement');
+  if (isTall(d)) traits.push('plus grand que toi');
+  if (isShort(d)) traits.push('plus petit que toi');
+  if (d.anticipation >= 0.75) traits.push('lit bien les dribbles');
+  rows.push(['Ton défenseur', `<b>${d.nom}</b> — ${traits.length ? traits.join(', ') : DEFENDER_PROFILES[d.profile].description.toLowerCase()}.`]);
+  rows.push(['Duel de taille', `Lui : ${metres(d.taille)}, envergure ${metres(d.envergure)}. Toi : ${metres(PLAYER_STATS.taille)}, envergure ${metres(PLAYER_STATS.envergure)}. Bilan : <b>${duelText(d)}</b>${isTall(d) ? ' : ses bras gênent beaucoup un tir pris collé.' : isShort(d) ? ' : tu peux tirer par-dessus lui.' : ', la taille ne fait pas la différence.'}`]);
+  const c = s.confiance || 0, R = PLAYER_STATS.reussite;
+  rows.push(['Ton adresse', `Sans défenseur : ${pct(R.troisPoints)} % à 3 points, ${pct(R.miDistance)} % à mi-distance, ${pct(R.layup)} % au lay-up.${c ? ` Ta ${c > 0 ? 'confiance' : 'baisse de confiance'} : ${c > 0 ? '+' : '−'}${pct(Math.abs(c) * GAME_CONFIG.confianceParCran)} % en ce moment.` : ''}${s.zone === 'aile' && poorShooter(d) ? ' Face à lui, ton 3 points ouvert rapporte moins qu’une passe.' : ''}`]);
+  if (s.zone === 'reb') rows.push(['Ton défenseur au rebond', BLOCAGES[s.box].desc]);
+  else if (s.zone === 'route') rows.push(['Comment il t’arrête', `${ROUTES[s.read].desc} ${ROUTES[s.read].cue}`]);
+  else if (s.zone === 'coupe') rows.push(['Ta défenseuse', `${COUPES[s.read].desc} ${COUPES[s.read].cue}`]);
+  else if (s.zone === 'ps') rows.push(['Ta défenseuse', POSES[s.read].desc]);
+  else if (s.zone === 'sb') rows.push(['Ton défenseur sur l’écran', SUIVIS[s.read].desc]);
+  else if (s.zone === 'recep') rows.push(['Son retour', RETOURS[s.open].desc]);
+  else if (s.zone === 'pnr') rows.push(['Ton défenseur sur l’écran', `Il ${CHEMINS[s.chase]}.`]); else rows.push(['Sa position', s.zone === 'raquette' && d.posture === 'desequilibre' ? 'Il est <b>battu</b> : il te court derrière.'
+        : `<b>${postureOf(s).label}</b> : ${postureOf(s).desc} ${postureOf(s).cue}`]);
+  if (ZONES_PIEDS.includes(s.zone)) rows.push(['Ses pieds', footSide(d) ? `Son <b>${piedText(d)}</b> est devant ta ${footSide(d)} : de ce côté, il doit pivoter pour te suivre.` : 'Ils sont <b>au même niveau</b> : il peut glisser des deux côtés.']);
+  if (s.zone === 'tete') {
+    rows.push(['L’écran', `Posé côté ${s.wing === 'gauche' ? 'gauche' : 'droit'} : tu partirais main ${s.wing}${s.wing === PLAYER_STATS.mainForte ? ', ta main forte' : ', ta main faible'}.${d.lean === 'triche' ? ' Mais il <b>triche</b> déjà vers l’écran.' : ''}`]);
+    rows.push(['Habitude de la grande', `Elle ${coverTrend(d)}. Ce n’est qu’une habitude : regarde ce qu’elle fait vraiment.`]);
+  }
+  if (s.zone === 'pnr') rows.push(['La couverture', COUVERTURES[s.cover].desc]);
+  if (s.zone === 'poste') {
+    const shut = shadeDir(s), diff = PLAYER_STATS.force - d.force;
+    rows.push(['Les épaules', shut ? `Il ferme <b>${shut === 'milieu' ? 'le milieu' : 'la ligne de fond'}</b> : l’épaule côté ${shut === 'milieu' ? 'ligne de fond' : 'milieu'} est ouverte.` : 'Il est bien de face : aucune épaule n’est offerte, il faut le déplacer ou le faire sauter.']);
+    rows.push(['La force', `Toi ${pct(PLAYER_STATS.force)}, lui ${pct(d.force)} : ${diff > 0.08 ? 'tu peux gagner du terrain en reculant.' : diff < -0.08 ? 'il tiendra si tu pousses, cherche plutôt l’épaule ou la feinte.' : 'c’est équilibré.'}`]);
+    rows.push(['Prise à deux', ['Personne ne vient pour l’instant.', 'Une 2e défenseuse <b>arrive</b> : l’extérieure n°2 se libère.', 'Tu es <b>prise à deux</b> : l’extérieure n°2 est seule.'][s.help]]);
+  }
+  if (s.zone === 'aile') {
+    rows.push(['Les portes', d.shade === 'neutre' ? 'Il est bien de face : aucune porte n’est fermée.'
+      : d.posture === 'desequilibre' ? `Son poids part côté ${sideLabel(s.wing, d.shade)} : l’autre côté s’ouvre.`
+      : `Il ferme le côté ${sideLabel(s.wing, d.shade)}. L’autre côté (${sideLabel(s.wing, otherSide(d.shade))}) est plus libre.`]);
+    rows.push(['Ton ballon', `En main ${handOf(s.ballSide)} : un drive direct part ${DIR_LABEL[sideToDirection(s.wing, s.ballSide)]} (flèche en zigzag).`]);
+  } else if (s.zone === 'raquette') {
+    rows.push(['L’aide', ['Personne ne vient aider pour l’instant.', `Une 2e défenseuse <b>arrive</b> : elle quitte ${parNom(s, s.par)}${s.par && s.par !== 'interieure' ? ', qui peut tirer à 3 points' : ''}.`, `L’aide est <b>en place</b> devant le cercle : ${parNom(s, s.par)} est seule${s.par && s.par !== 'interieure' ? ' à 3 points' : ''}.`][s.help]]);
+  }
+  if (s.zone === 'reb') rows.push(['Le ballon', 'Il est en l’air. Si vous le reprenez, le chrono repart à 14 s.']);
+  else if (s.zone === 'sb' || s.zone === 'ps' || s.zone === 'coupe') rows.push(['Le ballon', 'La meneuse l’a en tête de raquette : elle te sert si ta course te libère.']);
+  else rows.push(['Ton dribble', { dispo: 'Pas encore utilisé : tu as les trois menaces (tir, passe, dribble).', encours: 'En cours : tu peux encore changer de direction.', mort: 'Arrêté : il ne te reste que le tir ou la passe (et le pas de pivot près du cercle).' }[s.dribble]]);
+  const left = Math.round(s.clock / GAME_CONFIG.secondsPerDecision);
+  rows.push(['Chrono', `${s.clock} s — encore ${left} décision${left > 1 ? 's' : ''}.${s.clock <= 8 ? ' Il faut finir l’action.' : ''}`]);
+  rows.push(['La question à te poser', coachQuestion(s)]);
+  return rows;
+}
+function openHelp() {
+  ui.modalOnClose = null;
+  if (window.Match && $('#screenMatch').classList.contains('active')) { window.Match.help(); return; }
+  if (window.Defense && $('#screenDefense').classList.contains('active')) { window.Defense.help(); return; }
+  if (window.Systemes && $('#screenSystems').classList.contains('active')) { window.Systemes.openHelp(); return; }
+  const s = ui.possession;
+  if (!s || s.over || !$('#screenGame').classList.contains('active')) {
+    openModal('Aide du coach', `<p>L’aide analyse la situation <b>pendant une possession</b> : touche <b>?</b> avant de choisir ton action.</p>
+      ${rule('Distance du défenseur → porte fermée ? → une aide arrive ?', 'Puis décide')}`,
+      '<button class="btn primary block" data-cmd="close">Compris</button>');
+    return;
+  }
+  s.helpViews++;
+  const rows = situationalHelp(s);
+  openModal('Analyse du coach', `<dl class="analysis">${rows.map(([k, v], i) => `<div class="${i === rows.length - 1 ? 'q' : ''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`,
+    '<button class="btn primary block" data-cmd="close">Compris, je décide</button>');
+  applyNames($('#modalBody'));
+}
+
+/* Bilan de session (grille « bento ») */
+function donut(p) {
+  const C = 2 * Math.PI * 40;
+  return `<svg class="donut" viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="40"/>${p > 0 ? `<circle class="seg" cx="50" cy="50" r="40" stroke="var(--good)" stroke-linecap="round" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}"/>` : ''}<text x="50" y="51">${p}%</text></svg>`;
+}
+function moveStats(S) {
+  const rows = Object.entries(S.moves || {}).filter(([id]) => MOVES[id]).sort((a, b) => b[1].n - a[1].n);
+  if (!rows.length) return '';
+  return `<h3 class="sub-title"><span class="slash"></span>Tes moves</h3><table class="movestats"><thead><tr><th>Move</th><th>Joué</th><th>Bon choix</th><th>Réussi</th></tr></thead><tbody>${rows.map(([id, m]) => `<tr><td>${MOVES[id].label}</td><td>${m.n}</td><td>${Math.round(100 * m.bon / m.n)} %</td><td>${Math.round(100 * m.ok / m.n)} %</td></tr>`).join('')}</tbody></table>`;
+}
+function openReport() {
+  ui.modalOnClose = null;
+  const S = ui.session;
+  if (!S.possessions) {
+    openModal('Bilan de session', '<p>Aucune possession jouée pour l’instant.</p><p class="muted">Le bilan sépare tes <b>décisions</b> de tes <b>résultats</b> et te donne un conseil selon tes erreurs répétées.</p>',
+      '<button class="btn primary block" data-cmd="close">OK</button>');
+    return;
+  }
+  const tot = S.decisions.bon + S.decisions.moyen + S.decisions.mauvais;
+  const pg = tot ? Math.round(100 * S.decisions.bon / tot) : 0;
+  const fg = S.shotsAtt ? Math.round(100 * S.shotsMade / S.shotsAtt) : 0;
+  const ppp = (S.points / S.possessions).toFixed(2).replace('.', ',');
+  const w = k => (tot ? (100 * S.decisions[k] / tot).toFixed(1) : 0);
+  const body = `<div class="bento">
+      <div class="tile wide hero-tile">${donut(pg)}<div><span class="k">Bonnes décisions</span><b>${S.decisions.bon} / ${tot}</b><small>Ta lecture du jeu, mesurée à part du résultat.</small></div></div>
+      <div class="tile"><span class="k">Possessions</span><b>${S.possessions}</b></div>
+      <div class="tile"><span class="k">Points</span><b>${S.points}</b><small>${ppp} par possession</small></div>
+      <div class="tile"><span class="k">Réussite au tir</span><b>${fg} %</b><small>${S.shotsMade}/${S.shotsAtt}${S.threesAtt ? ` · ${S.threesMade}/${S.threesAtt} à 3 pts` : ''}</small></div>
+      <div class="tile"><span class="k">Passes déc.</span><b>${S.assists}</b></div>
+      <div class="tile volt"><span class="k">Meilleure série</span><b>${S.bestStreak || 0}</b><small>bonnes décisions d’affilée</small></div>
+      <div class="tile"><span class="k">Aide « ? »</span><b>${S.helpUsed}</b><small>consultation${S.helpUsed > 1 ? 's' : ''}</small></div>
+      ${S.hesitations ? `<div class="tile"><span class="k">Hésitations</span><b>${S.hesitations}</b><small>compte à rebours écoulé</small></div>` : ''}
+      <div class="tile"><span class="k">Confiance</span><b>${(S.confiance || 0) > 0 ? '+' : (S.confiance || 0) < 0 ? '−' : ''}${pct(Math.abs(S.confiance || 0) * GAME_CONFIG.confianceParCran)} %</b><small>effet de tes derniers tirs</small></div>
+    </div>
+    <p class="muted small" style="margin-top:10px">Deux chiffres séparés exprès : le % de bonnes décisions mesure ta lecture, la réussite au tir ton adresse… et le hasard.</p>
+    <h3 class="sub-title"><span class="slash"></span>Tes décisions</h3>
+    <div class="stack"><i style="width:${w('bon')}%;background:var(--good)"></i><i style="width:${w('moyen')}%;background:var(--mid)"></i><i style="width:${w('mauvais')}%;background:var(--bad)"></i></div>
+    <div class="legend"><span><i class="ldot" style="background:var(--good)"></i>Bonnes ${S.decisions.bon}</span><span><i class="ldot" style="background:var(--mid)"></i>Moyennes ${S.decisions.moyen}</span><span><i class="ldot" style="background:var(--bad)"></i>Mauvaises ${S.decisions.mauvais}</span></div>
+    <div class="bento" style="margin-top:10px">
+      <div class="tile"><span class="k">Bons choix sans réussite</span><b>${S.goodButMissed}</b><small>Garde-les quand même.</small></div>
+      <div class="tile"><span class="k">Mauvais choix chanceux</span><b>${S.badButLucky}</b><small>Ne t’y fie pas.</small></div>
+    </div>
+    <h3 class="sub-title"><span class="slash"></span>Fins de possession</h3>
+    <div class="outs">${Object.entries(OUTCOMES).map(([k, o]) => `<div class="out"><span><i class="ldot" style="background:${OUTCOME_COLOR[k]}"></i>${o.label}</span><b>${S.outcomes[k] || 0}</b></div>`).join('')}</div>
+    ${moveStats(S)}
+    <h3 class="sub-title"><span class="slash"></span>Le conseil du coach</h3>
+    <div class="advice">${sessionAdvice(S).map(a => `<div class="item"><b>${a.titre}</b><p>${a.texte}</p></div>`).join('')}</div>`;
+  openModal('Bilan de session', body, '<div class="btn-row"><button class="btn ghost" data-cmd="reset">Recommencer</button><button class="btn primary" data-cmd="close">Continuer</button></div>');
+}
+
+/* ---------- Écran de réglage : fiche joueuse (radar) et choix ---------- */
+const RADAR_SHORT = { vitesse: 'VITESSE', dribble: 'DRIBBLE', detente: 'DÉTENTE', force: 'FORCE', passe: 'PASSE' };
+function renderRadar() {
+  const keys = Object.keys(QUALITES), cx = 120, cy = 104, R = 70, step = 360 / keys.length;
+  const pt = (i, r) => { const a = (-90 + i * step) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const fmt = p => p.map(n => n.toFixed(1)).join(',');
+  const poly = r => keys.map((_, i) => fmt(pt(i, r))).join(' ');
+  let svg = [0.25, 0.5, 0.75, 1].map(f => `<polygon class="grid" points="${poly(R * f)}"/>`).join('');
+  svg += keys.map((_, i) => { const [x, y] = pt(i, R); return `<line class="axis" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
+  const data = keys.map((k, i) => pt(i, R * clamp01(PLAYER_STATS[k])));
+  svg += `<polygon class="area" points="${data.map(fmt).join(' ')}"/>`;
+  svg += data.map(([x, y]) => `<circle class="pt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6"/>`).join('');
+  svg += keys.map((k, i) => { const [x, y] = pt(i, R + 22); return `<text x="${x.toFixed(1)}" y="${(y - 9).toFixed(1)}">${RADAR_SHORT[k]}</text><text class="v" x="${x.toFixed(1)}" y="${(y + 9).toFixed(1)}">${pct(PLAYER_STATS[k])}</text>`; }).join('');
+  $('#radar').innerHTML = svg;
+}
+function buildSetup() {
+  renderRadar();
+  Persos.renderCard();
+  const R = PLAYER_STATS.reussite;
+  const bar = (l, v) => `<div class="shot-row"><span>${l}</span><b>${pct(v)} %</b><div class="meter"><i style="width:${pct(v)}%"></i></div></div>`;
+  $('#pcExtra').innerHTML = `<div><span class="k">Gabarit</span><span class="big">${metres(PLAYER_STATS.taille)}</span><span class="small">envergure ${metres(PLAYER_STATS.envergure)}</span></div>
+    <div class="shots"><span class="k">Réussite sans défenseur</span>${bar('3 points', R.troisPoints)}${bar('Mi-distance', R.miDistance)}${bar('Lay-up', R.layup)}</div>`;
+  $('#rythmeSeg').innerHTML = Object.entries(GAME_CONFIG.decisionTimer)
+    .map(([k, v]) => `<button data-rythme="${k}" aria-pressed="${ui.settings.rythme === k}">${{ doux: 'Doux', normal: 'Normal', pro: 'Pro' }[k]} ${v} s</button>`).join('');
+  if (!['auto', 'tete', 'ps', 'sb', 'aile', 'poste'].includes(ui.settings.depart)) ui.settings.depart = 'auto';
+  $('#departSeg').innerHTML = [['auto', 'Mon poste'], ['tete', 'Pick & roll'], ['ps', 'Poser l’écran'], ['sb', 'Sans ballon'], ['aile', 'Aile'], ['poste', 'Poste bas']]
+    .map(([v, l]) => `<button data-depart="${v}" aria-pressed="${ui.settings.depart === v}">${l}</button>`).join('');
+  $('#departHint').textContent = { tete: 'Tête de raquette avec un écran : pick & roll. Le côté choisi dessous est celui de l’écran.', ps: 'Tu poses l’écran pour la meneuse, puis tu lis ta défenseuse.', sb: 'Sortie d’écran sans ballon, puis lecture du retour du défenseur.', aile: 'Triple menace, face au panier.', poste: 'Dos au panier, près du cercle.',
+    auto: { 1: 'Meneuse : tête de raquette, avec un écran à jouer.', 2: 'Arrière : sortie d’écran sans ballon, du côté choisi.', 4: 'Ailière forte : poser l’écran, poste bas ou aile, en alternance.', 5: 'Pivot : poste bas le plus souvent, sinon poser l’écran.' }[PLAYER_STATS.poste] || `${POSTES[PLAYER_STATS.poste].nom} : à l’aile, face au panier.` }[ui.settings.depart];
+  $('#wingSeg').innerHTML = [['gauche', 'Côté gauche'], ['hasard', 'Hasard'], ['droite', 'Côté droit']]
+    .map(([v, l]) => `<button data-wing="${v}" aria-pressed="${ui.settings.wing === v}">${l}</button>`).join('');
+  const opts = [`<button class="def-opt full" data-profile="hasard" aria-pressed="${ui.settings.profile === 'hasard'}">${icon('hasard')}<span><b>Au hasard</b><span class="d">Un des 4 profils, tiré au sort à chaque possession.</span></span></button>`];
+  Object.values(DEFENDER_PROFILES).forEach(p => opts.push(`<button class="def-opt" data-profile="${p.id}" aria-pressed="${ui.settings.profile === p.id}">
+      <span class="top">${icon(p.id)}<b>${p.nom}</b></span><span class="d">${p.description}</span>
+      <span class="d size">≈ ${metres(defenderBase(p).taille)} · ${duelText(defenderBase(p))}</span>
+      <span class="mini-bars" aria-hidden="true">${['morde', 'jambes', 'longueur', 'anticipation'].map(k => `<i style="--v:${pct(k === 'longueur' ? longueurRelative(defenderBase(p)) : p[k])}%"></i>`).join('')}</span>
+      <span class="mini-legend" aria-hidden="true"><span>MORD</span><span>JAMB.</span><span>TAILLE</span><span>ANTIC.</span></span></button>`));
+  $('#defGrid').innerHTML = opts.join('');
+}
+function applyBeginner() {
+  document.body.classList.toggle('beginner', ui.beginner);
+  applyDetails();
+  $$('.js-beginner').forEach(cb => { cb.checked = ui.beginner; });
+  // Bascule en pleine décision : on lance ou on coupe le compte à rebours
+  const deciding = ui.possession && !ui.possession.over && !ui.busy && $('#screenGame').classList.contains('active') && !$('#actions').hidden;
+  if (deciding) renderPrompt(ui.possession);
+  if (ui.beginner) stopDecisionTimer();
+  else if (deciding) startDecisionTimer();
+}
+
+/* ---------- Événements ---------- */
+function onClick(e) {
+  if (e.target.id === 'modal') { closeModal(); return; }
+  const t = e.target.closest('[data-action],[data-depart],[data-wing],[data-profile],[data-rythme],[data-cmd]');
+  if (!t || t.disabled) return;
+  if (t.dataset.action) { onAction(t.dataset.action); return; }
+  if (t.dataset.depart) { ui.settings.depart = t.dataset.depart; store.set('tm_settings', ui.settings); buildSetup(); return; }
+  if (t.dataset.wing) { ui.settings.wing = t.dataset.wing; store.set('tm_settings', ui.settings); buildSetup(); return; }
+  if (t.dataset.profile) { ui.settings.profile = t.dataset.profile; store.set('tm_settings', ui.settings); buildSetup(); return; }
+  if (t.dataset.rythme) { ui.settings.rythme = t.dataset.rythme; store.set('tm_settings', ui.settings); buildSetup(); return; }
+  switch (t.dataset.cmd) {
+    case 'details': store.set('tm_details', store.get('tm_details', false) !== true); applyDetails(); break;
+    case 'start': case 'next': startPossession(); break;
+    case 'continue': onContinue(); break;
+    case 'home': clearTimers(); stopDecisionTimer(); ui.busy = false; closeModal(); if (window.Systemes) window.Systemes.stop(); buildSetup(); showScreen('screenSetup'); break;
+    case 'settings': clearTimers(); stopDecisionTimer(); ui.busy = false; showScreen('screenSetup'); break;
+    case 'course': openCourse(); break;
+    case 'course-next': ui.course.i = Math.min(COURSE.length - 1, ui.course.i + 1); renderCourse(); break;
+    case 'course-prev': ui.course.i = Math.max(0, ui.course.i - 1); renderCourse(); break;
+    case 'quiz': ui.course.answers[+t.dataset.q] = +t.dataset.o; renderCourse(); break;
+    case 'glossary': openGlossary(); break;
+    case 'help': openHelp(); break;
+    case 'report': openReport(); break;
+    case 'close': closeModal(); break;
+    case 'reset':
+      if (window.confirm('Remettre les statistiques de la session à zéro ?')) {
+        ui.session = newSession(); store.set('tm_session', ui.session); openReport();
+      }
+      break;
+  }
+}
+function onKey(e) {
+  if (e.key === 'Escape') { closeModal(); return; }
+  if (!$('#modal').hidden || !$('#screenGame').classList.contains('active') || e.target.matches('input')) return;
+  // e.code : les chiffres marchent aussi sur un clavier AZERTY, sans la touche Maj
+  const digit = /^(?:Digit|Numpad)([0-9])$/.exec(e.code || '');
+  if (digit && !e.ctrlKey && !e.altKey && !e.metaKey && !$('#actions').hidden) { const b = $$('.action')[(+digit[1] + 9) % 10]; if (b) b.click(); }
+  if (e.key === 'Enter' && !$('#continueRow').hidden) { e.preventDefault(); onContinue(); }
+}
+
+function initApp() {
+  ui.session = Object.assign(newSession(), store.get('tm_session', {}));
+  ui.beginner = store.get('tm_beginner', true);
+  ui.settings = Object.assign({ depart: 'auto', wing: 'hasard', profile: 'hasard', rythme: 'normal' }, store.get('tm_settings', {}));
+  if (!GAME_CONFIG.decisionTimer[ui.settings.rythme]) ui.settings.rythme = 'normal';
+  Persos.load();
+  buildSetup();
+  applyBeginner();
+  document.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('change', e => {
+    if (e.target.classList.contains('js-beginner')) { ui.beginner = e.target.checked; store.set('tm_beginner', ui.beginner); applyBeginner(); }
+  });
+  document.addEventListener('submit', e => { if (e.target.id === 'pform') { e.preventDefault(); savePlayer(); } });
+  if (!store.get('tm_course_seen', false)) openCourse();
+}
+
+if (IS_BROWSER) {
+  document.addEventListener('DOMContentLoaded', initApp);
+  window.TripleMenace = { PLAYER_STATS, GAME_CONFIG, newPossession, evaluateDecision, playDecision, playHesitation }; // accès console / tests
+}
+</script>
+<!-- Tes systèmes enregistrés : chargés s’ils sont dans le même dossier -->
+<script src="vue3d.js"></script>
+<script src="film.js"></script>
+<script src="defense.js"></script>
+<script src="match.js"></script>
+<script src="glossaire.js"></script>
+<script src="perso.js"></script>
+<script src="systemes-defaut.js"></script>
+<script src="mes-systemes.js"></script>
+<script src="systemes.js"></script>
+<script src="equipe-mode.js"></script>
+</body>
+</html>
