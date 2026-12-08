@@ -18,3 +18,12 @@
 .tuto-tok.blanc { width: 14px; height: 14px; border: 2px solid var(--ink); background: var(--white); vertical-align: -2px; }
 .tuto-tok.vert { border-color: var(--green); }
 .tuto-note { margin-top: 14px; padding: 9px 12px; background: var(--white); border: 2px dashed var(--line); border-radius: var(--w3); font-size: 15px; }
+
+/* Astuce de page : en bas de l'écran, la première fois */
+.eq-tip { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40; width: min(560px, calc(100% - 24px)); padding: 12px 14px; background: var(--white); border: 2.5px solid var(--ink); border-left: 8px solid var(--blue); border-radius: var(--w2); box-shadow: 0 6px 22px rgba(0, 0, 0, .18); animation: eqTip .25s ease-out; }
+.eq-tip p { margin: 0; font-size: 15.5px; line-height: 1.4; }
+.eq-tip-t { display: block; font-family: var(--hand); font-size: 20px; margin-bottom: 2px; }
+.eq-tip-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+.eq-tip-row .btn { min-height: 40px; padding: 4px 20px; }
+@keyframes eqTip { from { opacity: 0; transform: translate(-50%, 12px); } }
+body:has(#eqTip) main { padding-bottom: 190px; }   /* on peut faire défiler la page au-dessus de l’astuce */

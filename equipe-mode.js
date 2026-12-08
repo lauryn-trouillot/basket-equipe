@@ -2,7 +2,6 @@
 (() => {
   const $ = s => document.querySelector(s);
   const toList = () => { const b = $('[data-sys="open"]'); if (b) b.click(); };
-  const seen = () => { try { return localStorage.getItem('tm_tuto_vu') === '1'; } catch (e) { return true; } };
   const markSeen = () => { try { localStorage.setItem('tm_tuto_vu', '1'); } catch (e) { /* stockage bloqué */ } };
 
   /* ---------- Le tuto ---------- */
@@ -110,11 +109,45 @@
     if (t.dataset.cmd === 'home') { if (window.closeModal) closeModal(); if (window.Systemes) Systemes.stop(); toList(); }
   }, true);
 
+  /* ---------- Astuces : quelques mots, la première fois qu'on arrive sur chaque page ---------- */
+  const TIPS = {
+    list: { t: 'Pour commencer', s: 1, h: 'Touche ton <b>numéro</b> (1 à 5), puis <b>Réviser</b> sous un système.' },
+    film: { t: 'Le film', s: 2, h: '<b>Lire le film</b>, ou <b>◀ ▶</b> pour avancer temps par temps. En <b style="color:var(--blue)">bleu</b> : ce que <b>toi</b> tu fais.' },
+    place: { t: 'Mon poste', s: 4, h: 'Choisis <b>Course</b>, <b>Écran</b> ou <b>Passe</b>, glisse ton rond bleu jusqu’à ton arrivée, puis <b>Valider</b>. Le petit rond blanc courbe ta course.' },
+    quiz: { t: 'Le quiz', s: 5, h: 'Touche ta réponse : elle devient verte si c’est juste. Le bon ordre : Film, Mon poste, puis Quiz.' }
+  };
+  const tipKey = p => 'tm_astuce_' + p;
+  const tipSeen = p => { try { return localStorage.getItem(tipKey(p)) === '1'; } catch (e) { return true; } };
+  let tipPage = null;
+  function hideTip() { const el = $('#eqTip'); if (el) el.remove(); }
+  function checkTip() {
+    const v = window.Systemes && Systemes._test && Systemes._test.V ? Systemes._test.V.view : null;
+    const page = $('#screenSystems.active') && TIPS[v] ? v : null;
+    if (page === tipPage) return;
+    if ($('#eqTip')) { try { localStorage.setItem(tipKey(tipPage), '1'); } catch (e) { /* stockage bloqué */ } }   // vue une fois : elle ne revient pas
+    tipPage = page; hideTip();
+    if (!page || tipSeen(page)) return;
+    const x = TIPS[page];
+    document.body.insertAdjacentHTML('beforeend', `<aside id="eqTip" class="eq-tip" role="status"><p><b class="eq-tip-t">${x.t}</b> ${x.h}</p>
+      <div class="eq-tip-row"><button class="link" data-astuce="plus" data-s="${x.s}">En savoir plus</button><button class="btn primary" data-astuce="ok">Compris</button></div></aside>`);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-astuce]');
+    if (!b) return;
+    e.preventDefault();
+    try { localStorage.setItem(tipKey(tipPage), '1'); } catch (err) { /* stockage bloqué */ }
+    hideTip();
+    if (b.dataset.astuce === 'plus') showTuto(+b.dataset.s);
+  });
+
   // Les systèmes se chargent au DOMContentLoaded : on ouvre la liste juste après
   const start = () => {
     if (window.closeModal) closeModal();
     toList(); addButton();
-    if (!seen()) showTuto(0);
+    const root = $('#sysRoot');
+    if (root) new MutationObserver(checkTip).observe(root, { childList: true });
+    new MutationObserver(checkTip).observe(document.querySelector('main') || document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    checkTip();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else start();
 })();
