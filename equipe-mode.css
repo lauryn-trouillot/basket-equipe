@@ -6,3 +6,15 @@
 [data-sys="mode"][data-v="play"] { display: none !important; }
 .seg[aria-label="Mode de révision"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 .brand-txt small { visibility: hidden; }
+
+/* Tuto */
+.tuto-steps { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: t; }
+.tuto-steps li { counter-increment: t; position: relative; padding: 8px 0 8px 40px; border-top: 1.5px dashed var(--line); }
+.tuto-steps li:first-child { border-top: 0; }
+.tuto-steps li::before { content: counter(t); position: absolute; left: 0; top: 6px; width: 28px; height: 28px; border: 2.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-family: var(--hand); font-weight: 700; font-size: 17px; line-height: 1; }
+.tuto-leg { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; margin-top: 12px; }
+.tuto-leg svg { width: 46px; height: 14px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tuto-tok { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid var(--blue); vertical-align: -6px; font-family: var(--hand); font-weight: 700; color: var(--blue); font-size: 15px; }
+.tuto-tok.blanc { width: 14px; height: 14px; border: 2px solid var(--ink); background: var(--white); vertical-align: -2px; }
+.tuto-tok.vert { border-color: var(--green); }
+.tuto-note { margin-top: 14px; padding: 9px 12px; background: var(--white); border: 2px dashed var(--line); border-radius: var(--w3); font-size: 15px; }
